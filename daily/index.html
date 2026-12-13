@@ -249,7 +249,7 @@ function renderCal(){
     if(d!==last){const dd=new Date(d+"T12:00:00Z");html+=`<div class="d">${d.slice(5).replace("-","/")}（${wd[dd.getUTCDay()]}）${d===today?"・今天":""}</div>`;last=d;}
     const tm=e.notime||e.time_tbc?"待定":e.dt.slice(11,16);
     const vals=[e.actual?`公布 <b class="${""}">${esc(e.actual)}</b>`:"",e.forecast?`預期 ${esc(e.forecast)}`:"",e.previous?`前值 ${esc(e.previous)}`:""].filter(Boolean).join("<br>");
-    html+=`<div class="ev ${e.imp>=3?"hi":""}"><span class="tm">${tm}</span><div class="nm"><em>${FLAG[e.c]||""}${esc(CN[e.c]||e.c)}</em>${esc(e.title)} <span class="st">${"★".repeat(e.imp)}</span>${(e.src||[]).map(s=>`<span class="src s-${esc(s)}">${esc(s==="燈號行事曆"?"燈號":s)}</span>`).join("")}</div><div class="vals">${vals}</div></div>`;
+    html+=`<div class="ev ${e.imp>=3?"hi":""}"><span class="tm">${tm}</span><div class="nm" title="${esc(e.title_en||"")}"><em>${FLAG[e.c]||""}${esc(CN[e.c]||e.c)}</em>${esc(e.title)} <span class="st">${"★".repeat(e.imp)}</span>${(e.src||[]).map(s=>`<span class="src s-${esc(s)}">${esc(s==="燈號行事曆"?"燈號":s)}</span>`).join("")}</div><div class="vals">${vals}</div></div>`;
   }
   $("#calList").innerHTML=html||`<div class="empty">此條件下沒有事件</div>`;
 }

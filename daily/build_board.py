@@ -271,6 +271,49 @@ def _fmt_val(v, unit=""):
     return s
 
 
+# TradingView 標題中文化（常見指標；沒對到的保留英文）
+TV_ZH = [
+    (r"^Core PCE Price Index (MoM|YoY)", r"核心 PCE 物價指數 \1"), (r"^PCE Price Index (MoM|YoY)", r"PCE 物價指數 \1"),
+    (r"^Core Inflation Rate (MoM|YoY)", r"核心 CPI \1"), (r"^Inflation Rate (MoM|YoY)", r"CPI 通膨率 \1"),
+    (r"^Core PPI (MoM|YoY)", r"核心 PPI \1"), (r"^PPI Ex Food.*(MoM|YoY)", r"PPI（不含食品能源貿易）\1"), (r"^PPI (MoM|YoY)", r"PPI \1"),
+    (r"^Non Farm Payrolls", "非農就業人數"), (r"^Unemployment Rate", "失業率"), (r"^Initial Jobless Claims", "初領失業金人數"),
+    (r"^Continuing Jobless Claims", "續領失業金人數"), (r"^Average Hourly Earnings (MoM|YoY)", r"平均時薪 \1"),
+    (r"^Retail Sales Ex Autos (MoM|YoY)", r"零售銷售（不含汽車）\1"), (r"^Retail Sales (MoM|YoY)", r"零售銷售 \1"),
+    (r"^Industrial Production (MoM|YoY)", r"工業生產 \1"), (r"^Capacity Utilization", "產能利用率"),
+    (r"^S&P Global Manufacturing PMI Flash", "S&P 全球製造業 PMI 初值"), (r"^S&P Global Services PMI Flash", "S&P 全球服務業 PMI 初值"),
+    (r"^S&P Global Composite PMI Flash", "S&P 全球綜合 PMI 初值"), (r"^HCOB Manufacturing PMI Flash", "HCOB 製造業 PMI 初值"),
+    (r"^HCOB Services PMI Flash", "HCOB 服務業 PMI 初值"), (r"^Manufacturing PMI", "製造業 PMI"), (r"^Services PMI", "服務業 PMI"),
+    (r"^ISM Manufacturing PMI", "ISM 製造業 PMI"), (r"^ISM Services PMI", "ISM 服務業 PMI"), (r"^NBS Manufacturing PMI", "國家統計局製造業 PMI"),
+    (r"^GDP Growth Rate (QoQ|YoY).*", r"GDP 成長率 \1"), (r"^GDP Growth Annualized", "GDP 年化季增率"),
+    (r"^Fed Interest Rate Decision", "Fed 利率決議"), (r"^ECB Interest Rate Decision", "歐洲央行利率決議"), (r"^Deposit Facility Rate", "歐洲央行存款利率"),
+    (r"^Main Refinancing Rate", "歐洲央行主要再融資利率"), (r"^BoE Interest Rate Decision", "英國央行利率決議"), (r"^BoJ Interest Rate Decision", "日銀利率決議"),
+    (r"^Interest Rate Decision", "利率決議"), (r"^Loan Prime Rate 1Y", "LPR 1 年期"), (r"^Loan Prime Rate 5Y", "LPR 5 年期"),
+    (r"^ECB Press Conference", "歐洲央行記者會"), (r"^BoJ Press Conference", "日銀記者會"), (r"^Fed Press Conference", "Fed 記者會"),
+    (r"^FOMC Minutes", "FOMC 會議紀要"), (r"^Fed Chair .* Speech", "Fed 主席談話"), (r"^ECB President .* Speech", "歐洲央行總裁談話"),
+    (r"^Michigan Consumer Sentiment.*", "密大消費者信心"), (r"^Michigan 5 Year Inflation Expectations.*", "密大 5 年通膨預期"),
+    (r"^Michigan Inflation Expectations.*", "密大 1 年通膨預期"), (r"^CB Consumer Confidence", "經濟諮商會消費者信心"),
+    (r"^NY Empire State Manufacturing Index", "紐約州製造業指數"), (r"^Philadelphia Fed Manufacturing Index", "費城 Fed 製造業指數"),
+    (r"^Housing Starts", "新屋開工"), (r"^Building Permits.*", "營建許可"), (r"^Existing Home Sales", "成屋銷售"), (r"^New Home Sales", "新屋銷售"),
+    (r"^Pending Home Sales (MoM|YoY)", r"成屋待完成銷售 \1"), (r"^NAHB Housing Market Index", "NAHB 房市指數"),
+    (r"^Durable Goods Orders (MoM|YoY)", r"耐久財訂單 \1"), (r"^JOLTs Job Openings", "JOLTS 職缺"), (r"^ADP Employment Change", "ADP 就業人數"),
+    (r"^Balance of Trade", "貿易帳"), (r"^Exports (MoM|YoY)", r"出口 \1"), (r"^Imports (MoM|YoY)", r"進口 \1"),
+    (r"^Import Prices (MoM|YoY)", r"進口物價 \1"), (r"^Export Prices (MoM|YoY)", r"出口物價 \1"),
+    (r"^Tankan Large Manufacturers Index", "日銀短觀 大型製造業"), (r"^Tankan Large Non-Manufacturers Index", "日銀短觀 大型非製造業"),
+    (r"^ZEW Economic Sentiment Index", "ZEW 經濟景氣指數"), (r"^Ifo Business Climate", "Ifo 商業景氣"),
+    (r"^Fixed Asset Investment \(YTD\) YoY", "固定資產投資（年初至今）年增"), (r"^Foreign Direct Investment \(YTD\) YoY", "外人直接投資（年初至今）年增"),
+    (r"^House Price Index YoY", "房價指數 年增"), (r"^Business Inventories MoM", "企業庫存 月增"), (r"^CB Leading Index MoM", "領先指標 月增"),
+    (r"^Kansas Fed Manufacturing Index", "堪薩斯 Fed 製造業指數"), (r"^Current Account", "經常帳"), (r"^Unemployment Change", "失業人數變化"),
+    (r"^Employment Change", "就業人數變化"), (r"^Average Earnings incl\. Bonus.*", "平均薪資（含獎金）"),
+]
+
+
+def zh_title(t):
+    for rx, zh in TV_ZH:
+        if re.search(rx, t, re.I):
+            return re.sub(rx + ".*", zh, t, flags=re.I).replace("MoM", "月增").replace("YoY", "年增").replace("QoQ", "季增")
+    return t
+
+
 def cal_tradingview():
     url = "https://economic-calendar.tradingview.com/events"
     p = {"from": CAL_FROM.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
@@ -285,7 +328,7 @@ def cal_tradingview():
         dt = datetime.fromisoformat(e["date"].replace("Z", "+00:00")).astimezone(TPE)
         unit = e.get("unit") or ""
         out.append({"dt": dt.isoformat(), "c": e.get("country", "").upper(),
-                    "title": e.get("title", ""), "period": e.get("period") or "",
+                    "title": zh_title(e.get("title", "")), "title_en": e.get("title", ""), "period": e.get("period") or "",
                     "imp": imp, "actual": _fmt_val(e.get("actual"), unit),
                     "forecast": _fmt_val(e.get("forecast"), unit), "previous": _fmt_val(e.get("previous"), unit),
                     "src": "TV"})
@@ -306,6 +349,10 @@ def _jin10_time(s):
     return dt.astimezone(TPE)
 
 
+JERR: list[str] = []
+FERR: list[str] = []
+
+
 def cal_jin10():
     out = []
     hdr = {"Referer": "https://rili.jin10.com/", "Origin": "https://rili.jin10.com",
@@ -324,6 +371,7 @@ def cal_jin10():
                     break
             except Exception as e:
                 log("jin10", u, e)
+                JERR.append(f"{u.split('/')[2][:20]} {getattr(getattr(e, 'response', None), 'status_code', type(e).__name__)}")
                 rows = None
         if isinstance(rows, list):
             ok += 1
@@ -345,7 +393,7 @@ def cal_jin10():
                     log("jin10 row", ex)
         d += timedelta(days=1)
     if not ok:
-        raise RuntimeError("金十無法連線")
+        raise RuntimeError("金十無法連線：" + "；".join(sorted(set(JERR))[:3]))
     return out
 
 
@@ -364,9 +412,11 @@ def cal_futu():
                                 "next_key": nk}, headers=hdr, timeout=15).json()
             except Exception as e:
                 log("futu", d.date(), e)
+                FERR.append(str(getattr(getattr(e, 'response', None), 'status_code', type(e).__name__)))
                 break
             if j.get("ret_code") != 0:
                 log("futu ret", j.get("ret_code"), j.get("ret_msg"))
+                FERR.append(f"ret {j.get('ret_code')} {j.get('ret_msg')}")
                 break
             ok += 1
             for e in j.get("data") or []:
@@ -390,7 +440,7 @@ def cal_futu():
             nk = pg.get("next_key") or ""
         d += timedelta(days=1)
     if not ok:
-        raise RuntimeError("富途 API 無回應（可設定 MOOMOO_TOKEN）")
+        raise RuntimeError("富途 API 無回應（" + "；".join(sorted(set(FERR))[:3]) + "，可設定 MOOMOO_TOKEN）")
     return out
 
 
