@@ -43,6 +43,7 @@ nav a:hover,nav a.on{background:#fff;font-weight:700;color:#111;box-shadow:0 1px
 .t9 .h{display:flex;justify-content:space-between;font-size:13px}.t9 .h b{font-size:15px}
 .t9 .f{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 svg{display:block;width:100%}
+@media (min-width:761px){#world9 .wide{grid-column:1/-1}}
 /* 恐慌燈號 */
 .light{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .dot{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:inset 0 -4px 8px #0002}
@@ -191,7 +192,7 @@ function render(){
     <div style="margin-top:6px">現在在一年區間的 <b style="font-size:18px">${t.pos52??"—"}%</b> 位置，屬於${esc(t.pos_label)}；離一年最高點 ${pct(t.from_high)}</div>`;
   } else $("#taiexCard").innerHTML=`<h2>台股加權指數</h2><div class="empty">行情尚未抓到（每天 07:10、13:45 自動更新）</div>`;
   // 全球 9 格
-  $("#world9").innerHTML=(m.world||[]).map(s=>`<div class="t9"><div class="h"><span>${esc(s.name)}</span><b class="${cls(s.chg1d)}">${arrow(s.chg1d)}${pct(s.chg1d).replace("+","")}</b></div>
+  $("#world9").innerHTML=(m.world||[]).slice().sort((a,b)=>(a.sym==="^SOX")-(b.sym==="^SOX")).map(s=>`<div class="t9 ${s.sym==="^SOX"?"wide":""}"><div class="h"><span>${esc(s.name)}</span><b class="${cls(s.chg1d)}">${arrow(s.chg1d)}${pct(s.chg1d).replace("+","")}</b></div>
     ${spark(s.series,{h:44})}${posBar(s.pos52)}<div class="f"><span class="${cls(s.chg5d)}">近五天 ${pct(s.chg5d)}</span><span>位置 ${esc(s.pos_label)}</span></div></div>`).join("")||`<div class="empty">行情尚未抓到</div>`;
   // AI
   const ac=m.ai_compare;
