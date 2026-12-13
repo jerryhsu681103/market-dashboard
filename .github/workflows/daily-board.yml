@@ -1,0 +1,42 @@
+name: daily-board
+
+on:
+  schedule:
+    - cron: "10 23 * * 0-5"   # 台北 週一～週六 07:10（美股收盤、恐慌燈號更新之後）
+    - cron: "45 5 * * 1-5"    # 台北 週一～週五 13:45（台股收盤後）
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "daily/build_board.py"
+      - ".github/workflows/daily-board.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-board
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance requests pandas opencc-python-reimplemented
+      - name: 抓取行情、恐慌燈號指標、經濟日曆
+        env:
+          MOOMOO_TOKEN: ${{ secrets.MOOMOO_TOKEN }}
+        run: python daily/build_board.py
+      - name: 提交更新
+        run: |
+          git config user.name "daily-board-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add daily/data/board.json
+          git diff --cached --quiet && exit 0
+          git commit -m "board $(TZ=Asia/Taipei date '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
