@@ -69,7 +69,7 @@ def rnd(x, n=2):
 
 # ───────────────────────────── 1. 行情 ─────────────────────────────
 WORLD = [  # (代碼, 名稱)
-    ("^GSPC", "S&P 500"), ("^IXIC", "那斯達克"), ("^N225", "日經 225"),
+    ("^GSPC", "S&P 500"), ("^IXIC", "那斯達克"), ("^SOX", "費城半導體"), ("^N225", "日經 225"),
     ("^KS11", "韓國 KOSPI"), ("^HSI", "香港恒生"), ("000001.SS", "上證"),
     ("^GDAXI", "德國 DAX"), ("^FTSE", "英國富時"), ("^NSEI", "印度 Nifty"),
 ]
@@ -116,7 +116,7 @@ def pos_label(p):
 
 def fetch_markets():
     import yfinance as yf
-    syms = [TAIEX[0]] + [s for s, _ in WORLD] + [s for s, _ in AI9] + [m[0] for m in MACRO]
+    syms = list(dict.fromkeys([TAIEX[0]] + [s for s, _ in WORLD] + [s for s, _ in AI9] + [m[0] for m in MACRO]))
     df = yf.download(syms, period="13mo", interval="1d", group_by="ticker",
                      auto_adjust=False, progress=False, threads=True)
     out = {"world": [], "ai": [], "macro": []}
