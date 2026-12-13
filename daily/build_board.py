@@ -289,7 +289,7 @@ TV_ZH = [
     (r"^Main Refinancing Rate", "歐洲央行主要再融資利率"), (r"^BoE Interest Rate Decision", "英國央行利率決議"), (r"^BoJ Interest Rate Decision", "日銀利率決議"),
     (r"^Interest Rate Decision", "利率決議"), (r"^Interest Rate$", "利率決議"), (r"^Retail Sales Control Group", "零售銷售 控制組"),
     (r"^CPI Common YoY", "CPI 共同核心 年增"), (r"^CPI Index ex All Food and Energy", "CPI（不含生鮮食品與能源）"),
-    (r"^Core CPI (MoM|YoY)", r"核心 CPI \\1"), (r"^CPI (MoM|YoY)", r"CPI \\1"), (r"^GfK Consumer Confidence", "GfK 消費者信心"), (r"^Loan Prime Rate 1Y", "LPR 1 年期"), (r"^Loan Prime Rate 5Y", "LPR 5 年期"),
+    (r"^Core CPI (MoM|YoY)", r"核心 CPI \1"), (r"^CPI (MoM|YoY)", r"CPI \1"), (r"^GfK Consumer Confidence", "GfK 消費者信心"), (r"^Loan Prime Rate 1Y", "LPR 1 年期"), (r"^Loan Prime Rate 5Y", "LPR 5 年期"),
     (r"^ECB Press Conference", "歐洲央行記者會"), (r"^BoJ Press Conference", "日銀記者會"), (r"^Fed Press Conference", "Fed 記者會"),
     (r"^FOMC Minutes", "FOMC 會議紀要"), (r"^Fed Chair .* Speech", "Fed 主席談話"), (r"^ECB President .* Speech", "歐洲央行總裁談話"),
     (r"^Michigan Consumer Sentiment.*", "密大消費者信心"), (r"^Michigan 5 Year Inflation Expectations.*", "密大 5 年通膨預期"),
