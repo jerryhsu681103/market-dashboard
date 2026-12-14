@@ -1,182 +1,183 @@
 {
-  "date": "2026-12-14",
-  "written_at": "2026-12-14 07:45",
-  "data_basis": "美股 12/11（五）收盤、台股 12/11（五）收盤、恐慌燈號 12/11（board.json 仍為 12/13 09:16 版，週末無新交易日）；地緣、AI 與週曆更新至 12/14 上午",
-  "oneliner": "今天起連五天事件密集：甲骨文今晚財報（台北週二清晨）、PPI、零售、四大央行與美光；燈號黃燈 82.3，第 3 批等分數 ≤ 80.1 且在事件日收盤後執行，台股反彈先看外資是否止賣。",
+  "date": "2026-12-15",
+  "written_at": "2026-12-15 07:49",
+  "data_basis": "美股 12/14（一）收盤、甲骨文 12/14 盤後財報、台股 12/14（一）收盤與台指期夜盤；恐慌燈號沿用 board.json 的 12/11 資料（07:28 版恐慌模組尚未納入 12/14 收盤）；地緣、AI 與週曆更新至 12/15 上午",
+  "oneliner": "美股開高走低、S&P 跌破 7,000，台指期夜盤 −474 點，台股今天先防開低；甲骨文財報優於預期但自由現金流 −244 億美元，燈號黃燈 82.3、第 3 批仍要等分數 ≤ 80.1，且只在 PPI 等事件日收盤後執行。",
   "alerts": [
     {
       "tag": "市",
       "color": "red",
-      "title": "台股週跌 10.1%",
-      "sub": "12/11 加權收 36,814（−5.31%），法人賣超 708 億"
+      "title": "S&P 失守 7,000 點",
+      "sub": "12/14 收 6,984.58（−1.15%），費半 −3.07%、台積電 ADR −2.35%"
     },
     {
       "tag": "市",
       "color": "teal",
-      "title": "甲骨文今晚財報",
-      "sub": "台北 12/15 清晨公布；RPO、資本支出 900–950 億美元與融資是焦點"
+      "title": "甲骨文財報優於預期",
+      "sub": "營收 221 億美元（+38%）、盤後漲約 4%；單季自由現金流 −244 億"
     },
     {
       "tag": "政",
       "color": "blue",
-      "title": "超級央行週",
-      "sub": "台/英/歐央 12/17、日銀 12/18 料升至 1.5%；英央升停五五波"
+      "title": "今晚 21:30 美國 PPI",
+      "sub": "預期月減 0.2%、核心 +0.2%；Polymarket 1 月升息機率 77%"
     },
     {
       "tag": "戰",
       "color": "crimson",
-      "title": "伊朗擴大荷莫茲禁航",
-      "sub": "1/1 起停靠以色列港口船隻禁航最長 24 個月"
+      "title": "荷莫茲再傳油輪遇襲",
+      "sub": "革命衛隊稱攻擊科威特美軍基地；川普稱可能轉為攻勢"
     },
     {
       "tag": "警",
       "color": "orange",
       "title": "燈號黃燈 82.3",
-      "sub": "高點 85.1，回落 ≤ 80.1 才觸發第 3 批"
+      "sub": "高點 85.1，回落 ≤ 80.1 才觸發第 3 批；資料仍停在 12/11"
     }
   ],
   "geo": [
     {
       "sev": 3,
       "tag": "戰爭・升級",
-      "title": "伊朗宣布擴大荷莫茲禁航",
-      "desc": "伊朗海峽管理機構 12/11 宣布，2027/1/1 起任何國家船隻只要停靠以色列港口，最長禁止通行荷莫茲 24 個月；國際危機組織評為準備長期對抗的訊號。MarineTraffic 統計 12/6 當週通行 118 艘，仍比前期低約兩成。"
-    },
-    {
-      "sev": 3,
-      "tag": "戰爭・持續",
-      "title": "美伊戰事：油輪遇襲與封鎖並行",
-      "desc": "12/12 荷莫茲再傳油輪遇襲，美國持續封鎖伊朗港口；伊朗堅持七項條件（解除封鎖與制裁等）滿足前不開放海峽。布蘭特週五跌至約 84.8 美元，市場對供給尾部風險定價偏低。"
+      "title": "荷莫茲油輪遇襲＋伊朗攻擊科威特基地",
+      "desc": "12/14 一艘駛出荷莫茲的油輪在阿曼 Limah 東北約 11 浬遭不明飛行物擊中起火（UKMTO）；伊朗媒體稱又一艘油輪觸雷。革命衛隊宣稱以飛彈與無人機摧毀科威特 Ali Al Salem 基地的美軍無人機通訊中心，科威特、阿聯與 GCC 譴責。"
     },
     {
       "sev": 3,
       "tag": "戰爭・升級",
-      "title": "胡塞持續攻擊沙烏地",
-      "desc": "12/9 胡塞飛彈擊中利雅德王國塔致 13 傷，12/12 再襲利雅德（遭攔截）並炸亞丁海岸防衛隊總部 4 死。波斯灣能源設施風險持續升高。"
+      "title": "川普：美國可能「轉為攻勢、一次解決」",
+      "desc": "川普 12/14 表示可能對伊朗轉守為攻，並暗示將否決限制對伊軍事行動的國防法案。布蘭特 12/14 收 84.52 美元（−0.29%），油價對升級風險的反應仍偏溫和。"
+    },
+    {
+      "sev": 2,
+      "tag": "戰爭・持續",
+      "title": "胡塞把吉達港列為「合法目標」",
+      "desc": "胡塞要求船隻與工人撤離沙烏地吉達港；沙烏地聯軍 12/14 攔下一架飛往利雅德民用設施的無人機。紅海航運與沙烏地能源設施風險持續。"
     },
     {
       "sev": 2,
       "tag": "政治・本週",
-      "title": "G20 邁阿密峰會＋川習第 4 次會面",
-      "desc": "12/14–15 於川普 Doral 度假村舉行，習近平 12/13–16 訪美；川普稱將延長美中貿易休戰、中國將增購黃豆。若休戰延長落地，對台股出口鏈屬正面。"
+      "title": "川習晚宴：美東 12/15 晚間",
+      "desc": "白宮稱是小型雙邊晚宴、不預期有重大宣布，重點是盤點貿易休戰並就 AI 對話；《釜山貿易協議》1/10 到期，美方官員稱只要中國持續採購農產品並確保關鍵礦物供應，就沒有理由不延長。"
     },
     {
-      "sev": 2,
-      "tag": "政治・本週",
-      "title": "白宮今日開庫克聽證",
-      "desc": "12/14 白宮委員會就 Fed 理事庫克房貸指控舉行聽證，庫克拒絕出席。Fed 獨立性疑慮若升溫，可能推升長天期美債殖利率。"
+      "sev": 1,
+      "tag": "制裁",
+      "title": "歐盟第 22 輪對俄制裁達成政治協議",
+      "desc": "12/14 外長會議背書，內容含限制前參戰人員簽證、打擊經吉爾吉斯以加密貨幣規避制裁；正式書面表決期限延至 12/17，生效後制裁改為每 3 年續期。"
     }
   ],
   "ai_news": [
     {
-      "dir": "flat",
-      "cat": "AI 巨頭",
-      "title": "甲骨文今晚 FQ2 財報",
-      "desc": "美東 12/14 盤後（台北 12/15 清晨）；公司指引營收年增 30–34%、雲端年增 65–71%。RPO 6,640 億美元、年度資本支出 900–950 億、上季自由現金流 −54 億，是 AI 基建融資疑慮的試金石"
-    },
-    {
-      "dir": "down",
-      "cat": "資金與 IPO",
-      "title": "新雲端資本支出預估砍四成",
-      "desc": "Bloomberg Intelligence 12/7 將 2027–2030 新雲端資本支出預估自 1.27 兆美元下修至約 7,550 億；Nscale 西維吉尼亞園區因融資未到位縮減施工，目標 2027 Q1 完成融資"
-    },
-    {
-      "dir": "down",
-      "cat": "資金與 IPO",
-      "title": "輝達揭露 1,180 億美元保證曝險",
-      "desc": "12/9 SEC 文件：新雲端服務承諾最高 320 億美元、保證最大總曝險 1,180 億（其中 1,050 億與 SB Energy 信用支持相關），公司強調非已實現損失"
-    },
-    {
       "dir": "up",
       "cat": "AI 巨頭",
-      "title": "博通 AI 晶片營收年增 245%",
-      "desc": "FQ4 AI 半導體 223 億美元，FY2027 AI 晶片營收指引上調至 1,250 億美元；12/11 股價 +8.7%，證明 ASIC 需求未降溫"
+      "title": "甲骨文 FQ2 營收、指引皆優於預期",
+      "desc": "營收 221 億美元（+38%）、雲端基礎設施 100 億（+146%）、RPO 6,380 億、本季新簽 420 億雲端合約；Q3 營收指引 +36–40%，全年營收 >900 億。盤後漲約 4%"
     },
     {
-      "dir": "flat",
-      "cat": "政策",
-      "title": "盧特尼克 12/17 參院作證出口管制",
-      "desc": "商務部長將就出口管制與輝達中國業務接受參院銀行委員會質詢；民主黨期中選舉大勝後，預期推動針對 AI 與資料中心的立法"
+      "dir": "down",
+      "cat": "資金與 IPO",
+      "title": "甲骨文單季自由現金流 −244 億美元",
+      "desc": "Q2 資本支出 308 億，全年維持 900–950 億，預估下半年自由現金流約 −50 億；AI 基建「先花錢後收錢」的融資壓力仍在"
     },
     {
-      "dir": "flat",
+      "dir": "down",
       "cat": "AI 巨頭",
-      "title": "美光 12/17 盤後財報",
-      "desc": "今年股價翻倍但自 6 月高點大跌；市場耳語數字高於公司指引，結果直接影響台股記憶體與 AI 供應鏈"
+      "title": "美銀砍輝達目標價至 180 美元",
+      "desc": "12/14 自 280 下修 36%、維持買進；理由含財報內控缺失與管理層信任需時間修復、客製晶片搶市、新雲端融資萎縮。輝達當日 −3.07%，收 123.62 美元"
+    },
+    {
+      "dir": "down",
+      "cat": "資金與 IPO",
+      "title": "Anthropic 今日解禁 3.03 億股",
+      "desc": "約值 360 億美元；1/5 再解禁 3.03 億、1/19 解禁 3.53 億。美銀首評買進、目標價 148 美元；12/21 盤前納入 Nasdaq 100"
+    },
+    {
+      "dir": "down",
+      "cat": "資金與 IPO",
+      "title": "Nscale 暫停 Anthropic 西維吉尼亞園區",
+      "desc": "因與輝達的信用擔保談判卡關啟動「有序減速」，延後 IPO、放棄 16.5 億美元收購 Anyscale；Anthropic 承諾 6 年 450 億美元，若交付延誤可退出"
+    },
+    {
+      "dir": "down",
+      "cat": "政策",
+      "title": "AI 輔助駭客攻擊約 80 個美國機構",
+      "desc": "利用微軟 IIS 漏洞，NASA、能源部、專利局等受害（路透資料約 80 個，資安公司估潛在逾 300）；資安股受惠、雲端與軟體股承壓"
     }
   ],
   "fin": [
     {
       "tag": "Fed",
       "color": "purple",
-      "title": "升息 1 碼至 4.00–4.25%",
-      "desc": "12/9 決議，點陣圖暗示 2027 年再升；本週 PPI（12/15）、零售（12/16）檢驗升息預期"
+      "title": "Musalem：春季前再升「幾次」",
+      "desc": "聖路易 Fed 總裁 12/14 喊再升息；Polymarket 1/27 升息 1 碼機率 77%（一週前 53%）"
     },
     {
       "tag": "美股",
       "color": "red",
-      "title": "S&P 距高點約 −9.6%",
-      "desc": "12/11 收 7,066，週跌 3.2%；年初至今漲幅僅剩約 2–3%"
+      "title": "S&P 距高點 −10.7%",
+      "desc": "12/14 收 6,984.58，11/20 以來首度收在 7,000 下；銀行股走弱，摩根大通跌近 3%"
     },
     {
-      "tag": "歐央",
-      "color": "teal",
-      "title": "12/17 料升息至 2.75%",
-      "desc": "路透調查 73 位經濟學家全數預期升 1 碼，為今年第 3 次；市場認為可能是本輪最後一次"
+      "tag": "美債",
+      "color": "blue",
+      "title": "10 年期 4.86%、美元 105.9",
+      "desc": "殖利率小降，美元走強壓黃金 −1.6% 至約 3,682 美元；美元兌日圓 161.8"
     },
     {
-      "tag": "英央",
-      "color": "orange",
-      "title": "12/17 升息或按兵不動五五波",
-      "desc": "路透調查多數經濟學家（30/56）預期維持 4.00%，但交易員偏向升息；意外升息代表全球緊縮更廣"
-    },
-    {
-      "tag": "日銀",
-      "color": "red",
-      "title": "12/18 料升息至 1.5%",
-      "desc": "日圓約 161 兌 1 美元，日本今年 7 月曾進場干預；升息後日圓若急升，留意套利交易平倉"
+      "tag": "台股",
+      "color": "green",
+      "title": "外資買超 249 億止賣",
+      "desc": "12/14 加權 37,028（+0.58%）、三大法人合計 +220 億；但買超集中 ETF，櫃買 −1.28%，夜盤 −474 點"
     },
     {
       "tag": "台央",
-      "color": "green",
-      "title": "12/17 第 4 季理監事會",
-      "desc": "現行政策利率 2%（TradingView），全球同步升息下留意是否跟進或調整選擇性信用管制"
+      "color": "teal",
+      "title": "12/17 學者估升息半碼",
+      "desc": "連 10 次不動可能結束；台美利差擴大是主因，房市信用管制預期維持審慎"
+    },
+    {
+      "tag": "日銀",
+      "color": "orange",
+      "title": "12/18 料升息至 1.5%",
+      "desc": "市場預期升 1 碼；日圓約 161.8，升息後若急升留意套利交易平倉"
     }
   ],
   "analysis": {
-    "headline": "本週事件日連發，第 3 批只在「分數 ≤ 80.1＋事件日收盤後」執行；甲骨文財報是 AI 融資疑慮的第一個檢驗",
-    "summary": "週末沒有新的交易日，市場結構與週五相同：美股靠半導體止跌（博通 +8.7%），但廣度未修復；台股週五補跌 5.31%、週跌 10.1%，三大法人同步賣超 708 億。本週從今晚甲骨文財報開始，接著 PPI、零售、台英歐三央行、美光財報、日銀與四巫日，幾乎每天都是事件日。本輪修正的核心是「升息＋AI 基建融資卡關」，甲骨文（資本支出 900–950 億美元、自由現金流為負）與美光正好是這兩條線的試金石。地緣面，伊朗宣布 1/1 起擴大荷莫茲禁航，油價目前定價偏低。燈號黃燈 82.3、距第 3 批觸發 80.1 約 2 分，觸發機率高，但必須照紀律在事件日收盤後執行。",
+    "headline": "甲骨文過關但市場不買帳，升息與 AI 融資雙壓未解；第 3 批維持「分數 ≤ 80.1＋事件日收盤後」，台股今天開低不追殺",
+    "summary": "12/14 美股開高走低，那指盤中一度 +1.4% 後翻黑，S&P 收 6,984.58（−1.15%），為 11/20 以來首度收在 7,000 下；費半 −3.07%、輝達創年內收盤新低。壓力來自兩條線：Fed 鷹派（Musalem 喊春季前再升幾次、1 月升息機率 77%）與 AI 融資疑慮（美銀砍輝達目標價、Nscale 停工、Anthropic 今日解禁 3.03 億股）。甲骨文盤後財報營收與指引優於預期、盤後漲約 4%，但單季自由現金流 −244 億美元，證明 AI 需求在、錢仍要靠融資。台股 12/14 外資止賣買超 249 億，但夜盤 −474 點、台積電期 −25 元，今天開低機率高。燈號黃燈 82.3（資料停在 12/11），12/14 再跌使分數更可能上升而非回落，第 3 批短期觸發機率下降，本週事件日連發，照紀律等。",
     "sections": [
       {
-        "h": "1. 市場現況：止跌未築底",
+        "h": "1. 美股：開高走低，升息＋AI 融資雙壓",
         "points": [
-          "12/11 S&P 7,066（+0.3%）、那指 23,588（+1.1%）、道瓊 48,994（−0.3%）；S&P 距高點約 −9.6%，週線 −3.2%，Russell 週跌 4.6% 最弱。",
-          "台股 12/11 加權 36,814（−5.31%）、櫃買 290.70（−6.31%）；外資 −501.9 億、投信 −97.5 億、自營 −108.5 億，屬去槓桿型賣壓。",
-          "10 年期美債 4.88%、布蘭特 84.8 美元是週五止跌支撐；殖利率重回 5% 以上，反彈容易失敗。"
+          "12/14 S&P 6,984.58（−1.15%）、那指 23,308.75（−1.18%）、道瓊 48,499.55（−1.01%）、羅素 2000 2,620.58（約 −1.0%）；S&P 距 52 週高點 −10.7%。",
+          "費半 8,886.08（−3.07%）、輝達 −3.07%、Meta −4.1%、微軟 −2.66%；台積電 ADR 323.2（−2.35%）。銀行股同步走弱，景氣放緩疑慮擴散到金融。",
+          "10 年期美債 4.86%、布蘭特 84.52 美元、美元指數 105.9；殖利率沒有跟著股市跳升，是目前唯一的緩衝。"
         ]
       },
       {
-        "h": "2. 恐慌燈號：黃燈 82.3，第 3 批在即",
+        "h": "2. 台股：外資止賣，但買的是 ETF",
         "points": [
-          "已執行 2 批（11/9、11/25）；12/10 轉綠後分數高點 85.1，回落 ≥ 5 分（≤ 80.1）才執行第 3 批，也是最後一批。",
-          "F&G 24、VIX 23.3、VXN 31.0（一年 93 百分位）；VIX÷VIX3M 0.96 回到 1 以下，期限結構恢復正常，是恐慌見頂的輔助訊號。",
-          "高收益債利差 3.76%（5 日 +0.28），低於 4.5% 暫停門檻；但該數據標示延遲，執行前需再確認未出現「≥ 4.5% 且 5 日擴大 ≥ 0.5」。"
+          "12/14 加權 37,028.17（+213.78），盤中高點 37,811 回吐近八成漲幅；櫃買 286.98（−1.28%），PCB、光通訊走弱。",
+          "外資 +249.07 億、投信 −30.66 億、自營 +1.55 億，合計 +219.96 億；外資買超前幾名都是 ETF，台積電僅 2,186 張，屬回補而非趨勢買盤。",
+          "台指期夜盤 −474 點、台積電期貨 −25 元，今日先看能否守住 12/11 收盤 36,814；分析師提的下檔防線為 35,442。"
         ]
       },
       {
-        "h": "3. 本週 AI 雙檢驗：甲骨文與美光",
+        "h": "3. 恐慌燈號：黃燈 82.3，第 3 批暫不觸發",
         "points": [
-          "甲骨文（台北 12/15 清晨）：看 RPO 轉營收速度、資本支出是否再上修、融資安排；若自由現金流惡化且未說明資金來源，AI 基建股與台股伺服器鏈恐再受壓。",
-          "美光（台北 12/18 清晨）：毛利率與 HBM 指引決定記憶體循環是否仍在上行，耳語數字偏高，達標不一定能漲。",
-          "政策面：盧特尼克 12/17 就出口管制作證，加上民主黨期中大勝後的 AI 立法風險，晶片對中出口仍有標題風險。"
+          "已執行 2 批（11/9、11/25）；12/10 轉綠後高點 85.1，需回落 ≥ 5 分（≤ 80.1）才執行第 3 批，也是最後一批。",
+          "board 的恐慌模組仍是 12/11 資料（F&G 24、VIX 23.25、VXN 31.0）；12/14 美股再跌，分數短線更可能走高，今晚更新後先看高點是否被改寫（改寫就以新高點 −5 分為門檻）。",
+          "本週 12/15 PPI、12/16 零售、12/17 三央行、12/18 日銀天天都是事件日，觸發也一律改在事件日收盤後下單。",
+          "高收益債利差 3.76%（5 日 +0.28，資料延遲），仍低於「≥ 4.5% 且 5 日擴大 ≥ 0.5」暫停門檻。"
         ]
       },
       {
-        "h": "4. 總經與地緣：全球同步收緊",
+        "h": "4. 甲骨文：需求確認，現金流仍是缺口",
         "points": [
-          "PPI（12/15）、零售（12/16）偏熱會強化 2027 升息定價，對高估值科技最不利。",
-          "歐央料升、英央五五波（12/17），日銀 12/18 料升至 1.5%；日圓若急升，留意套利交易平倉對亞股的衝擊。",
-          "G20 川習會若確認延長貿易休戰是本週少數正面變數；伊朗擴大荷莫茲禁航則是油價上行的尾部風險。"
+          "營收 221 億美元（+38%）、雲端基礎設施 100 億（+146%）、RPO 6,380 億、新簽 420 億合約（含 Google、Meta）；Q3 指引營收 +36–40%。",
+          "Q2 資本支出 308 億、自由現金流 −244 億；全年資本支出 900–950 億，下半年自由現金流仍約 −50 億。",
+          "結論：AI 需求面沒問題，問題在誰出錢；同一天美銀下修輝達、Nscale 停工、Anthropic 解禁，資金面消息偏空，AI 股會從「一起漲」轉為「看現金流分化」。"
         ]
       }
     ],
@@ -184,291 +185,291 @@
       {
         "name": "震盪築底",
         "prob": "45%",
-        "trigger": "甲骨文與美光財報無重大意外、PPI 與零售溫和、央行升息落地、川習延長休戰",
-        "action": "燈號分數 ≤ 80.1 時，於當週事件日收盤後執行第 3 批"
+        "trigger": "今晚 PPI 符合預期或降溫、川習延長休戰、央行週無意外、Anthropic 解禁賣壓可消化",
+        "action": "燈號分數回落至 ≤ 80.1（或新高點 −5 分）時，於當週事件日收盤後執行第 3 批"
       },
       {
         "name": "二次探底",
         "prob": "35%",
-        "trigger": "甲骨文資本支出／融資引發疑慮、PPI 偏熱使殖利率回到 5%、英央意外升息或日圓急升、荷莫茲衝突推升油價",
+        "trigger": "PPI 偏熱推升 1 月升息定價、殖利率回到 5%、日銀升息後日圓急升引發套利平倉、荷莫茲衝突升級",
         "action": "第 3 批照規則執行但拆兩次；若高收益債利差 ≥ 4.5% 且 5 日擴大 ≥ 0.5 則暫停"
       },
       {
-        "name": "V 型反彈",
+        "name": "跌深反彈",
         "prob": "20%",
-        "trigger": "財報優於預期、數據降溫、博通行情擴散到整體半導體",
-        "action": "不追高，已建的 2 批續抱，分數未回落到 80.1 以下不動第 3 批"
+        "trigger": "甲骨文行情帶動 AI 基建反彈、PPI 與零售降溫、美光 12/18 清晨財報優於預期",
+        "action": "不追高，已建的 2 批續抱，分數未回落到門檻不動第 3 批"
       }
     ],
     "actions": [
-      "今天台股若隨台積電 ADR 反彈開高，不追；觀察 12/11 低點約 36,744 能否守住、外資現貨賣超是否收斂到百億以下。",
-      "燈號第 3 批：分數 ≤ 80.1 才執行；本週 12/15–12/18 天天有事件，觸發當天一律改在事件日收盤後下單，執行前確認高收益債利差 < 4.5%。",
-      "結構型商品 FCN／AQ：VXN 一年 93 百分位、票息條件好，可承作新單，但標的選大型權值（台積電 ADR、博通、微軟等），KI 設 60% 以下、天期 6 個月內；甲骨文、新雲端與高槓桿 AI 基建標的等財報與融資明朗後再說。",
-      "既有 AQ／FCN：接近 KI 的部位不在央行週追加同標的；到期轉單優先換成基本面穩、波動高的權值股，不為高票息換到融資風險標的。",
-      "持股：甲骨文與美光財報前不加碼 AI 伺服器與記憶體；能源與航運曝險檢視荷莫茲尾部風險，油價跌深不代表地緣風險消失。"
+      "台股今天：夜盤 −474 點，開低不追殺也不搶反彈；盤中看外資是否連 2 日買超、且不只買 ETF，加權守 36,814 再談加碼，跌破先看 35,442 防線。",
+      "燈號第 3 批：等分數 ≤ 80.1（若今晚更新後高點改寫，就以新高點 −5 分為準）；本週觸發就在事件日收盤後下單，執行前確認高收益債利差 < 4.5%。",
+      "結構型商品 FCN／AQ：VXN 一年 93 百分位，票息條件好，可承作新單，標的選現金流穩的大型權值（台積電 ADR、微軟、Google），KI 60% 以下、天期 6 個月內；輝達（治理與內控疑慮未解）、甲骨文（自由現金流為負）、Anthropic（解禁期至 1/19）暫不當連結標的。",
+      "既有 AQ／FCN：連結輝達或 AI 伺服器鏈、接近 KI 的部位，本週不加碼同標的；到期轉單優先換成波動高但資產負債表乾淨的權值股，不為高票息換到融資依賴型標的。",
+      "持股：美光 12/18 清晨財報前不加碼記憶體與 AI 伺服器；能源與航運部位保留荷莫茲尾部風險的避險，油價 84 美元不代表地緣風險已定價。"
     ],
     "watch": [
       {
-        "when": "12/14（一）",
-        "what": "G20 邁阿密峰會（12/14–15）、川習會；白宮庫克聽證；21:30 加拿大 CPI"
+        "when": "12/15（二）",
+        "what": "盤前 Anthropic 3.03 億股解禁；10:00 中國工業生產、零售；18:00 德國 ZEW；21:30 美國 PPI"
       },
       {
-        "when": "12/15（二）05:00 後",
-        "what": "甲骨文 FQ2 財報（06:00 法說）；10:00 中國工業生產、零售；21:30 美國 PPI"
-      },
-      {
-        "when": "12/16（三）21:30",
-        "what": "美國零售銷售；22:15 工業生產；22:45 S&P 全球 PMI 初值"
+        "when": "12/16（三）",
+        "what": "上午 川習晚宴（美東 12/15 晚）；15:00 英國 CPI；21:30 美國零售銷售（預期 0.0%）；22:45 PMI 初值"
       },
       {
         "when": "12/17（四）",
-        "what": "16:00 台灣央行；20:00 英央；21:15 歐央；21:30 美國新屋開工、初領失業金；盧特尼克參院作證"
+        "what": "16:00 台灣央行（學者估升半碼）；20:00 英央；21:15 歐央（料升 1 碼）；21:30 新屋開工、初領失業金；歐盟對俄制裁書面表決截止"
       },
       {
         "when": "12/18（五）",
-        "what": "清晨美光財報；日銀利率決議（料升至 1.5%）；四巫日"
+        "what": "清晨 美光財報；07:30 日本 CPI；日銀決議（料升至 1.5%）；四巫日"
+      },
+      {
+        "when": "12/21（一）",
+        "what": "Anthropic 盤前納入 Nasdaq 100；12/25 美股休市"
       }
     ],
     "disclaimer": "以上是市場分析，不構成投資建議。情境機率為主觀判斷。"
   },
   "week_calendar": [
     {
-      "date": "2026-12-14",
-      "time": "07:50",
-      "c": "JP",
-      "event": "日銀短觀 大型製造業（Q4，預期 26）",
-      "imp": 3,
-      "src": "TradingView"
-    },
-    {
-      "date": "2026-12-14",
-      "time": "",
-      "c": "US",
-      "event": "G20 邁阿密峰會（12/14–15）、川習會",
-      "imp": 3,
-      "src": "SCMP / Reuters"
-    },
-    {
-      "date": "2026-12-14",
-      "time": "",
-      "c": "US",
-      "event": "白宮委員會庫克聽證",
-      "imp": 2,
-      "src": "Bloomberg Government / Finviz"
-    },
-    {
       "date": "2026-12-15",
       "time": "05:00",
       "c": "US",
-      "event": "甲骨文 FQ2 財報（美東 12/14 盤後，06:00 法說）",
+      "event": "甲骨文 FQ2 已公布：營收 221 億美元（+38%），盤後漲約 4%",
       "imp": 3,
-      "src": "Oracle IR"
+      "src": "Oracle 新聞稿（TradingView）"
+    },
+    {
+      "date": "2026-12-15",
+      "time": "",
+      "c": "US",
+      "event": "Anthropic 首批 3.03 億股解禁",
+      "imp": 2,
+      "src": "StockAnalysis / BigGo"
     },
     {
       "date": "2026-12-15",
       "time": "10:00",
       "c": "CN",
-      "event": "中國 11 月工業生產、零售銷售",
+      "event": "中國 11 月工業生產（預期 5%）、零售銷售（預期 0.7%）",
       "imp": 3,
+      "src": "TradingView / 21 經濟網"
+    },
+    {
+      "date": "2026-12-15",
+      "time": "18:00",
+      "c": "DE",
+      "event": "德國 ZEW 經濟景氣指數",
+      "imp": 2,
       "src": "TradingView"
     },
     {
       "date": "2026-12-15",
       "time": "21:30",
       "c": "US",
-      "event": "11 月 PPI／核心 PPI",
+      "event": "11 月 PPI（預期月減 0.2%）／核心 PPI（預期 +0.2%）",
       "imp": 3,
-      "src": "Finviz / TradingView"
+      "src": "Unusual Whales / TradingView"
+    },
+    {
+      "date": "2026-12-16",
+      "time": "",
+      "c": "US",
+      "event": "川習邁阿密晚宴（美東 12/15 晚間，台北時間為推估）",
+      "imp": 3,
+      "src": "TVBS"
+    },
+    {
+      "date": "2026-12-16",
+      "time": "15:00",
+      "c": "GB",
+      "event": "英國 11 月 CPI",
+      "imp": 3,
+      "src": "TradingView"
     },
     {
       "date": "2026-12-16",
       "time": "21:30",
       "c": "US",
-      "event": "零售銷售（11 月）",
+      "event": "11 月零售銷售（預期 0.0%）",
       "imp": 3,
-      "src": "Finviz / TradingView"
-    },
-    {
-      "date": "2026-12-16",
-      "time": "22:45",
-      "c": "US",
-      "event": "S&P 全球製造業／服務業 PMI 初值",
-      "imp": 2,
-      "src": "Finviz"
+      "src": "Unusual Whales / TradingView"
     },
     {
       "date": "2026-12-17",
       "time": "16:00",
       "c": "TW",
-      "event": "台灣央行第 4 季理監事會（現行 2%）",
+      "event": "台灣央行第 4 季理監事會（學者估升息半碼）",
       "imp": 3,
-      "src": "TradingView（board 標為低重要度，此處上調）"
+      "src": "中央社 / TradingView"
     },
     {
       "date": "2026-12-17",
       "time": "20:00",
       "c": "GB",
-      "event": "英國央行利率決議（維持 4.00% 或升 1 碼五五波）",
+      "event": "英國央行利率決議",
       "imp": 3,
-      "src": "TradingView / 路透"
+      "src": "TradingView"
     },
     {
       "date": "2026-12-17",
       "time": "21:15",
       "c": "EU",
-      "event": "歐洲央行利率決議（料升至 2.75%）",
+      "event": "歐洲央行利率決議（料升 1 碼）",
       "imp": 3,
-      "src": "TradingView / 路透調查"
+      "src": "TradingView / 21 經濟網"
     },
     {
       "date": "2026-12-17",
       "time": "21:30",
       "c": "US",
-      "event": "新屋開工、費城 Fed 指數、初領失業金",
+      "event": "新屋開工、初領失業金",
       "imp": 2,
-      "src": "Finviz"
+      "src": "TradingView / 21 經濟網"
     },
     {
       "date": "2026-12-17",
       "time": "",
-      "c": "US",
-      "event": "商務部長盧特尼克參院作證（出口管制）",
+      "c": "EU",
+      "event": "歐盟第 22 輪對俄制裁書面表決截止",
       "imp": 2,
-      "src": "Reuters via Devdiscourse"
+      "src": "Kyiv Independent"
     },
     {
       "date": "2026-12-18",
       "time": "05:30",
       "c": "US",
-      "event": "美光 FQ1 財報（美東 12/17 盤後）",
+      "event": "美光 FQ1 財報（美東 12/17 盤後；預期 EPS 約 38.28 美元、營收約 620 億）",
       "imp": 3,
-      "src": "Micron IR"
+      "src": "Micron IR / Vista Partners"
+    },
+    {
+      "date": "2026-12-18",
+      "time": "07:30",
+      "c": "JP",
+      "event": "日本 11 月核心 CPI",
+      "imp": 3,
+      "src": "TradingView"
     },
     {
       "date": "2026-12-18",
       "time": "10:30",
       "c": "JP",
-      "event": "日銀利率決議（預期 1.25% → 1.50%，時間依 TradingView 暫估）",
+      "event": "日銀利率決議（料升至 1.5%；時間依 TradingView，金十本日無法連線未能核對）",
       "imp": 3,
-      "src": "TradingView / 路透調查"
+      "src": "TradingView / 21 經濟網"
     },
     {
       "date": "2026-12-18",
       "time": "",
       "c": "US",
-      "event": "四巫日（季度期權期貨到期）；密大消費者信心終值",
+      "event": "四巫日（季度期權期貨到期）",
       "imp": 2,
-      "src": "Finviz"
+      "src": "Unusual Whales"
+    },
+    {
+      "date": "2026-12-21",
+      "time": "",
+      "c": "US",
+      "event": "Anthropic 盤前納入 Nasdaq 100",
+      "imp": 2,
+      "src": "StockAnalysis"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "",
+      "c": "US",
+      "event": "聖誕節美股休市",
+      "imp": 2,
+      "src": "board.json"
     }
   ],
   "sources": [
     {
-      "t": "LA NACION／AP：美股 12/11 收盤與週線",
-      "u": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12112026-nid11122026/"
+      "t": "Yahoo Finance／AP：美股 12/14 收盤（羅素 2000 取較保守的 2,620.58）",
+      "u": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-212215163.html"
     },
     {
-      "t": "時空旅人：12/12 美股盤後 × 台股盤前（費半 +2.72%；board.json 為 +4.24%，取保守值）",
-      "u": "https://vocus.cc/article/6b1c97a5fd897800013ecd35"
+      "t": "Vista Partners：12/14 市場總結（10 年債、Musalem、美光預期、美銀砍輝達）",
+      "u": "https://vistapglobal.com/stocks-reverse-hard-as-tech-and-banks-drag-with-oracle-earnings-and-the-fed-rate-path-in-focus-daily-market-summary-for-monday-december-14-2026-amc-ant-eprx-googl-meta-modd-mu-orcl-ser/"
     },
     {
-      "t": "Nation Thailand：Fed 升息至 4–4.25%、點陣圖",
-      "u": "https://www.nationthailand.com/news/world/40074464"
+      "t": "新浪財經：12/15 美股熱點（費半、輝達、台積電 ADR、甲骨文盤後）",
+      "u": "https://k.sina.cn/article_7857201856_1d45362c001908x883.html"
     },
     {
-      "t": "Global Banking & Finance：英央 12/17 路透調查",
-      "u": "https://www.globalbankingandfinance.com/boe-hold-rates-4-00-december-17-narrow-majority-economists/"
+      "t": "Oracle Q2 FY27 新聞稿（TradingView）",
+      "u": "https://www.tradingview.com/news/prnewswire:0a41fc5b3bd08:0-oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion/"
     },
     {
-      "t": "Global Banking & Finance：歐央 12/17 料升息",
-      "u": "https://www.globalbankingandfinance.com/ecb-hike-rates-december-17-next-quarter-economists-say/"
+      "t": "鏡週刊／三立：台指期夜盤 −474 點",
+      "u": "https://www.mirrormedia.mg/external/setn_1955793"
     },
     {
-      "t": "FXStreet：路透調查日銀 12 月升息",
-      "u": "https://www.fxstreet.com/news/boj-to-raise-rates-by-a-quarter-point-in-december-reuters-poll-202612092334"
+      "t": "中央社：三大法人買超 219.96 億",
+      "u": "https://www.cna.com.tw/news/afe/202612140142.aspx"
     },
     {
-      "t": "Khaleej Times：12/12 中東戰事即時",
-      "u": "https://www.khaleejtimes.com/world/mena/us-israel-iran-saudi-arabia-yemen-war-live-updates-december-12-2026"
+      "t": "中央社：外資終結連 6 賣",
+      "u": "https://www.cna.com.tw/news/afe/202612140226.aspx"
     },
     {
-      "t": "France 24：胡塞襲擊亞丁海岸防衛隊",
-      "u": "https://www.france24.com/en/live-news/20261212-yemeni-authorities-say-four-killed-in-houthi-strike-on-aden-coastguards-after-arms-seizure"
+      "t": "口袋學堂：12/14 台股收盤、櫃買",
+      "u": "https://www.pocket.tw/school/articles/article-mxmx8afj/"
     },
     {
-      "t": "Kyiv Independent：俄軍空襲 13 死 62 傷",
-      "u": "https://kyivindependent.com/russian-attacks-kill-13-and-injure-62-over-past-day-as-drones-target-crowd-near-christmas-tree/"
+      "t": "Gulf News：12/14 中東衝突（油輪、科威特、川普、胡塞）",
+      "u": "https://gulfnews.com/world/gulf/middle-east-conflict-trump-threatens-fresh-iran-attacks-as-tanker-hit-off-oman-kuwait-intercepts-drones-1.500782639"
     },
     {
-      "t": "Wikipedia：2026 G20 邁阿密峰會",
-      "u": "https://en.wikipedia.org/wiki/2026_G20_Miami_summit"
+      "t": "TVBS：川習 G20 晚宴",
+      "u": "https://news.tvbs.com.tw/world/4064505"
     },
     {
-      "t": "PIIE：Miami G20 summit headed for a train wreck",
-      "u": "https://www.piie.com/blogs/realtime-economics/2026/miami-g20-summit-headed-train-wreck"
+      "t": "SCMP：習近平抵邁阿密",
+      "u": "https://www.scmp.com/news/us/article/3377911/xi-jinping-lands-miami-g20-fourth-trump-meeting-takes-centre-stage"
     },
     {
-      "t": "SiliconANGLE：博通 FQ4 財報",
-      "u": "https://siliconangle.com/2026/12/09/its-business-as-usual-for-broadcom-as-ai-chip-sales-surge-245-driving-another-earnings-and-revenue-beat/"
+      "t": "Kyiv Independent：歐盟第 22 輪制裁",
+      "u": "https://kyivindependent.com/eu-ministers-endorse-22nd-package-of-russia-sanctions-but-denmark-disappointed-with-where-it-fell-short/"
     },
     {
-      "t": "TIKR：輝達示警新雲端融資延遲",
-      "u": "https://www.tikr.com/blog/nebius-sinks-7-as-nvidia-flags-neocloud-financing-delays-cramer-says-the-winnowing-out-is-beginning"
+      "t": "BigGo：美銀砍輝達目標價、首評 Anthropic",
+      "u": "https://finance.biggo.com/news/75d32e75-69ae-4280-a0bf-bf1663895895"
     },
     {
-      "t": "自由財經：台積電 11 月營收",
-      "u": "https://ec.ltn.com.tw/article/breakingnews/5668831"
+      "t": "StockAnalysis：Anthropic 解禁、OpenAI 新模型",
+      "u": "https://stockanalysis.com/news/anthropic-falls-ahead-of-lockup-expiry/"
     },
     {
-      "t": "白宮 AI 協議期限",
-      "u": "https://thebottomlinexmarksthespot.substack.com/p/washingtons-ai-accord-gets-deadlines"
+      "t": "Taipei Times：Nscale 暫停 Anthropic 園區",
+      "u": "https://taipeitimes.com/News/biz/archives/2026/12/12/2003869309"
     },
     {
-      "t": "Finviz：The Week Ahead（週曆）",
-      "u": "https://finviz.com/news/432447/the-week-ahead-inflation-data-final-triple-witching-of-2026"
+      "t": "Business Standard：AI 駭客攻擊美國機構",
+      "u": "https://www.business-standard.com/world-news/nasa-us-energy-and-patent-agencies-hit-by-new-ai-powered-hacking-wave-126121401581_1.html"
     },
     {
-      "t": "Finviz：美光 12/17 財報公告",
-      "u": "https://finviz.com/news/425476/micron-technology-to-report-fiscal-first-quarter-results-on-december-17-2026"
+      "t": "Unusual Whales：本週 PPI、零售預期與 Fed 升息機率",
+      "u": "https://unusualwhales.com/news/week-ahead-november-ppi-retail-sales-fed-hike-odds-oracle-micron-2026-12-13"
     },
     {
-      "t": "Oracle IR：FQ2 FY27 財報 12/14 盤後、法說 4pm CT",
-      "u": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx"
+      "t": "Quartz：Musalem 稱春季前再升息",
+      "u": "https://qz.com/musalem-st-louis-fed-rate-hikes-spring-121426"
     },
     {
-      "t": "ValueAdd VC：甲骨文財報前瞻（指引、RPO、資本支出、FCF）",
-      "u": "https://valueaddvc.com/blog/oracle-earnings-december-14-2026-q2-fy27-preview-rpo-openai"
+      "t": "中央社：學者估央行 12/17 升息半碼",
+      "u": "https://www.cna.com.tw/news/afe/202612130032.aspx"
     },
     {
-      "t": "Reuters via Devdiscourse：Take Five（英央交易員預期升息、日圓 161、盧特尼克作證）",
-      "u": "https://www.devdiscourse.com/article/international/4019912-graphic-take-five-2026s-last-act"
+      "t": "21 經濟網：本週央行與數據前瞻（金十 rili.jin10.com 與富途日曆本日皆無法連線，改以此與 TradingView 交叉比對）",
+      "u": "https://www.21jingji.com/article/20261214/herald/e523c9c5621e70b8937d97670dbb9efb.html"
     },
     {
-      "t": "Reuters via Devdiscourse：Wall St Week Ahead（S&P 距高點近 10%、民主黨 AI 立法）",
-      "u": "https://www.devdiscourse.com/article/international/4019979-wall-st-week-ahead-investors-seek-balm-in-tech-earnings-after-rocky-week"
-    },
-    {
-      "t": "Al Jazeera：伊朗荷莫茲 24 個月禁航",
-      "u": "https://www.aljazeera.com/news/2026/12/11/irans-24-month-hormuz-ban-on-ships-visiting-israeli-ports-what-we-know"
-    },
-    {
-      "t": "Al Jazeera：胡塞飛彈擊中利雅德王國塔 13 傷",
-      "u": "https://aljazeera.com/news/2026/12/9/houthi-strike-on-riyadhs-kingdom-tower-injures-13-damages-site"
-    },
-    {
-      "t": "SCMP：習近平 12/13–16 赴邁阿密 G20、貿易休戰",
-      "u": "https://scmp.com/news/china/diplomacy/article/3377716/china-confirms-xi-jinping-will-travel-miami-g20-summit-latest-donald-trump-meeting"
-    },
-    {
-      "t": "Bloomberg Government：白宮 12/14 庫克聽證",
-      "u": "https://news.bgov.com/banking-law/white-house-keeps-monday-hearing-on-feds-cook-despite-rebuff"
-    },
-    {
-      "t": "Data Center Frontier：12/7–11 資料中心融資週報（BI 下修、輝達曝險、Nscale）",
-      "u": "https://www.datacenterfrontier.com/press-releases/news/55424605/dcf-signal-capital-meets-reality-december-711-2026"
-    },
-    {
-      "t": "註：金十頁面需 JS 載入、富途 API 401，今日均無法取得；週曆以 TradingView（board.json）、Finviz、Oracle/Micron IR、路透交叉比對。board.json 今日 07:50 前未更新，沿用 12/13 版",
-      "u": "https://rili.jin10.com/"
+      "t": "board.json：行情、恐慌燈號（12/11）、TradingView 日曆；美元指數 board 105.93、FinScans 105.77，取 105.9",
+      "u": "https://jerryhsu681103.github.io/market-dashboard/daily/"
     }
   ]
 }
