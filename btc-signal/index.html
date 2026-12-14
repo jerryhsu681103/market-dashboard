@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K 線量價訊號分析器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1115; --panel:#181A20; --panel2:#1E2129; --line:#2B3139; --text:#EAECEF; --muted:#848E9C; --dim:#5E6673;
+  --up:#2EBD85; --dn:#F6465D; --gold:#F0B90B; --pink:#EB40B5; --purple:#B385F8; --cyan:#5FC3D7;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:14px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
+header h1 small{color:var(--muted);font-weight:400;font-size:12px;margin-left:8px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:8px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:6px;cursor:pointer;font:inherit;font-weight:500}
+.tabs button.on{background:var(--panel2);color:var(--gold)}
+#tabLive{color:#7FD6A9}
+.ctrl{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-left:auto;flex-wrap:wrap}
+.ctrl select,.ctrl button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;cursor:pointer}
+.ctrl button:hover{border-color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:calc(100vh - 58px)}
+#chartWrap{position:relative;min-height:560px;border-right:1px solid var(--line)}
+#chart{position:absolute;left:0;right:0;top:0;bottom:150px}
+#ptiChart{position:absolute;left:0;right:0;bottom:0;height:150px;border-top:1px solid var(--line)}
+#ptiLbl{position:absolute;left:12px;bottom:122px;z-index:3;font-size:12px;color:var(--muted);pointer-events:none}
+#legend{position:absolute;left:12px;top:8px;z-index:3;font-size:12px;color:var(--muted);pointer-events:none;line-height:1.7}
+#legend b{font-weight:500}
+#tip{position:absolute;z-index:5;pointer-events:none;background:rgba(24,26,32,.96);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:230px;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;font-size:12.5px;line-height:1.55}
+#tip .t1{display:flex;justify-content:space-between;gap:10px;color:var(--muted);margin-bottom:4px}
+#tip .px{font-size:15px;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.b-up{background:rgba(46,189,133,.16);color:var(--up)} .b-dn{background:rgba(246,70,93,.16);color:var(--dn)} .b-neu{background:rgba(132,142,156,.16);color:#B7BDC6}
+.b-up2{background:var(--up);color:#0b1a13} .b-dn2{background:var(--dn);color:#24070c}
+.pill{display:flex;gap:6px;align-items:flex-start;margin-top:3px}
+.pill i{font-style:normal;width:14px;flex:none;text-align:center}
+.up{color:var(--up)} .dn{color:var(--dn)} .mu{color:var(--muted)}
+aside{background:var(--panel);overflow:auto;max-height:calc(100vh - 58px);position:sticky;top:0}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big .px{font-size:24px;font-weight:600}
+.grid2{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 10px;font-size:12.5px;margin-top:8px}
+.grid2 span:nth-child(odd){color:var(--muted)}
+.score{display:flex;align-items:center;gap:12px}
+.meter{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),#3a3f4a 45%,#3a3f4a 55%,var(--up));position:relative}
+.meter b{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--panel2);line-height:1.65;font-size:13px}
+.sig{display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;padding:8px 0;border-top:1px dashed #262a33}
+.sig:first-child{border-top:0}
+.sig .n{font-weight:600;font-size:13px}
+.sig .d{grid-column:2/4;color:#B7BDC6;font-size:12.5px;line-height:1.55}
+.sig .w{font-size:12px}
+.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;font-weight:400}
+.lv{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;font-size:12.5px}
+.lv span:nth-child(3n+1){color:var(--muted)}
+.pin{font-size:12px;color:var(--gold)}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+#statsWrap{grid-column:1/3;min-width:0;border-top:1px solid var(--line);padding:16px 18px;background:var(--panel)}
+#statsWrap h2{font-size:15px;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid #232831;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;cursor:pointer;user-select:none}
+.tblwrap{overflow:auto;max-height:420px;margin-top:10px}
+#imp{display:none;grid-column:1/3;padding:18px;background:var(--panel)}
+#imp textarea{width:100%;min-height:140px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:"JetBrains Mono",monospace;font-size:12px}
+#imp code{background:var(--bg);padding:2px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+.btn{background:var(--gold);color:#1a1400;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.err{color:var(--dn);margin-top:8px;font-size:13px}
+#btnAna{background:var(--gold);color:#1a1400;border:0;font-weight:700;padding:6px 16px}
+#btnAna:hover{filter:brightness(1.1)}
+#qPrice{width:150px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px}
+#rpt{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+#rpt .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:860px;width:100%;padding:22px 24px;line-height:1.65}
+#rpt h2{margin:0 0 4px;font-size:19px} #rpt h3{font-size:15px;margin:20px 0 8px;color:var(--gold)}
+#rpt table{margin-top:4px} #rpt td,#rpt th{white-space:normal}
+#rpt .concl{background:var(--panel2);border-left:4px solid var(--gold);padding:12px 14px;border-radius:6px;font-size:14px}
+#rpt .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+#rpt .bar button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+#rules{display:none;grid-column:1/3;padding:18px;background:var(--bg)}
+#rules .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+#rules .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+#rules .card h3{margin:0 0 4px;font-size:16px;color:var(--gold)}
+#rules .card .src{font-size:11.5px;color:var(--dim);margin-bottom:10px}
+#rules label.f{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--muted)}
+#rules input[type=number],#rules input[type=text],#rules select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px;width:100%}
+#rules .seg{display:flex;gap:6px} #rules .seg button{flex:1;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer;font:inherit;font-size:13px}
+#rules .seg button.on{border-color:var(--gold);color:var(--gold)}
+#rules .chk{display:grid;grid-template-columns:22px 1fr;gap:4px 6px;font-size:13px;line-height:1.55;padding:5px 0;border-top:1px dashed #262a33}
+#rules .chk:first-child{border-top:0}
+#rules .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px} #rules .kv span:nth-child(odd){color:var(--muted)}
+#rules .verdict{margin-top:12px;padding:12px 14px;border-radius:8px;font-weight:700;font-size:15px}
+#rules .ok{background:rgba(46,189,133,.14);color:var(--up);border:1px solid rgba(46,189,133,.4)}
+#rules .no{background:rgba(246,70,93,.12);color:var(--dn);border:1px solid rgba(246,70,93,.4)}
+#rules .mini{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#rules .hint{font-size:11.5px;color:var(--dim)}
+@media (max-width:980px){#rules{grid-column:1} #rules .cards{grid-template-columns:1fr} #rules label.f{grid-template-columns:110px 1fr}}
+@media (max-width:980px){
+  main{grid-template-columns:minmax(0,1fr)}
+  #legend{font-size:10.5px;right:60px}
+  header{padding:10px 12px}
+  #chartWrap{min-height:62vh;border-right:0;border-bottom:1px solid var(--line)}
+  aside{max-height:none;position:static}
+  #statsWrap,#imp{grid-column:1}
+  #tip{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>K 線量價訊號分析器<small id="sub">永續合約 · 截圖還原數據</small></h1>
+  <div class="tabs" id="tabs">
+    <button data-k="live" id="tabLive">● 即時行情</button>
+    <button data-k="h4" class="on">BTC 4H</button>
+    <button data-k="d1">BTC 日 K</button>
+    <button data-k="soxl">SOXL 4H</button>
+    <button data-k="custom" id="tabCustom" style="display:none">自訂資料</button>
+    <button data-k="rules" id="tabRules">交易紀律</button>
+    <button data-k="import">＋ 匯入資料</button>
+  </div>
+  <div class="ctrl" id="liveBar" style="display:none;margin-left:0">
+    <input id="lvSym" value="BTCUSDT" size="10" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;font-size:13px;text-transform:uppercase">
+    <select id="lvIv"><option>15m</option><option>1h</option><option selected>4h</option><option>1d</option><option>1w</option></select>
+    <button id="lvGo">載入</button>
+    <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="lvAuto" checked>每分鐘自動更新</label>
+    <span id="lvMsg" class="mu" style="font-size:12px"></span>
+  </div>
+  <div class="ctrl">
+    <label>訊號標記
+      <select id="thr">
+        <option value="4" selected>強訊號（|分數|≥4）</option>
+        <option value="3">中強以上（≥3）</option>
+        <option value="2">全部（≥2）</option>
+        <option value="99">關閉</option>
+      </select>
+    </label>
+    <input id="qPrice" inputmode="decimal" placeholder="最新價（選填）" title="填入 TradingView 上看到的最新價；留空則自動抓 Binance 即時數據">
+    <button id="btnAna" title="抓取最新報價並產生分析報告">分析</button>
+    <button id="btnAll">看全部</button>
+    <button id="btnLast">跳到最新</button>
+  </div>
+</header>
+
+<main id="main">
+  <div id="chartWrap">
+    <div id="chart"></div>
+    <div id="ptiChart"></div>
+    <div id="ptiLbl"><b style="color:#5FC3D7">型態趨勢指標 PTI</b>（影片 7 種型態：最近 20 根已確認 − 已失敗，±40 為多空主導門檻）</div>
+    <div id="legend"></div>
+    <div id="tip"></div>
+  </div>
+  <aside id="panel"></aside>
+  <section id="statsWrap"></section>
+  <section id="rules">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div><h2 style="margin:0;font-size:19px">交易紀律模板 ·《老惡魔談合約》</h2>
+      <div class="note">依影片 16 段內容編寫：先活下來（分倉、止損、提現、低磨損），再放大（中線方向、槓桿、浮盈滾倉）。開倉前先答題，答不出就不開。影片聲明：作者績效為自述、未經獨立驗證，不構成投資建議。</div></div>
+      <div class="hint" id="rDataInfo"></div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>① 分倉：把歸零改成只死一份</h3>
+        <div class="src">影片第 3 段：總本金分 5–10 份；單次只充一份；大幅浮虧不加保證金；做到 3 倍以上先提現，再重新劃分份額。</div>
+        <label class="f">總本金（USDT）<input type="number" id="rTotal" min="0" step="100"></label>
+        <label class="f">份數<select id="rParts"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+        <div class="kv" id="rSplit" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h3>② 開倉前答題（答不出不開）</h3>
+        <div class="src">影片第 5–7、10、15 段：短線 ≤ 24 小時、目標 2%–6%、小止損；中線用日線＋4H 定方向、5–10 倍、目標收益 100% 以上（影片舉例 BTC 4000 點／ETH 150 點）；開倉後先定止損；槓桿紅線 35 倍、日振幅 > 10% 降到 5–10 倍。</div>
+        <label class="f">商品<input type="text" id="rSym" value="BTCUSDT" style="text-transform:uppercase"></label>
+        <label class="f">單型<div class="seg" id="rType"><button data-v="short">短線單（≤ 24h）</button><button data-v="mid">中線單（日線＋4H）</button></div></label>
+        <label class="f">方向<div class="seg" id="rDir"><button data-v="1">做多</button><button data-v="-1">做空</button></div></label>
+        <div class="hint" id="rAuto" style="margin:2px 0 6px 138px"></div>
+        <label class="f">進場價<div style="display:flex;gap:6px"><input type="number" id="rEntry" step="any"><button class="mini" id="rFill">帶入最新價與建議值</button></div></label>
+        <label class="f">槓桿（倍）<input type="number" id="rLev" min="1" max="125" step="1"></label>
+        <label class="f">止損價<input type="number" id="rStop" step="any"></label>
+        <label class="f">止盈價<input type="number" id="rTp" step="any"></label>
+        <label class="f">近 3 日最大日振幅 %<input type="number" id="rAmp" step="0.1"></label>
+        <label class="f">短線止損上限 %<input type="number" id="rShortStop" step="0.1" min="0.1"></label>
+        <div class="hint" style="margin-left:138px">影片原文「3 個點以內」未定義單位，這裡預設以價格 3% 計算，可自行修改。</div>
+        <div id="rChecks" style="margin-top:10px"></div>
+        <div id="rVerdict"></div>
+        <div class="kv" id="rMoney" style="margin-top:12px"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="mini" id="rCopy">複製交易計畫</button><button class="mini" id="rLog">記入交易日誌</button><span class="hint" id="rMsg"></span></div>
+      </div>
+      <div class="card">
+        <h3>③ 持倉紀律（開倉後逐項打勾）</h3>
+        <div class="src">影片第 3、7、13、14 段：紀律是預先承諾。</div>
+        <div id="rHold"></div>
+      </div>
+      <div class="card">
+        <h3>④ 滾倉：只用浮盈加速</h3>
+        <div class="src">影片第 8 段：只在中線、浮盈巨大、單邊行情才滾倉；加倉 ≤ 原倉 50%；滾後槓桿不超過開倉時。浮虧補倉放大錯誤，浮盈滾倉放大正確。</div>
+        <label class="f">原倉進場價<input type="number" id="kEntry" step="any"></label>
+        <label class="f">原倉保證金（USDT）<input type="number" id="kMargin" step="any"></label>
+        <label class="f">原倉槓桿<input type="number" id="kLev" step="1"></label>
+        <label class="f">方向<div class="seg" id="kDir"><button data-v="1">多</button><button data-v="-1">空</button></div></label>
+        <label class="f">目前價格<input type="number" id="kNow" step="any"></label>
+        <label class="f">「浮盈巨大」門檻<div style="display:flex;align-items:center;gap:6px"><input type="number" id="kThr" step="10" style="width:90px"><span class="hint">% 的保證金（影片未定義，預設 100%）</span></div></label>
+        <label class="f">單型為中線<select id="kMid"><option value="1">是</option><option value="0">否</option></select></label>
+        <div id="kOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>⑤ 提現與重劃份額</h3>
+        <div class="src">影片第 3、13、15 段：做到 3 倍以上先提現（原文例：1 萬做到 5 萬，提現 3 萬）；20 萬後可重劃為 8 × 2.5 萬。心態底氣來自利潤已提現、場外有儲備。</div>
+        <label class="f">這一份目前權益<input type="number" id="wEq" step="any"></label>
+        <div id="wOut" style="margin-top:8px"></div>
+        <div class="kv" style="margin-top:12px"><span>虧 50% 回本需</span><span class="num dn">+100%</span><span>虧 80% 回本需</span><span class="num dn">+400%</span><span>虧 90% 回本需</span><span class="num dn">+900%</span></div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <h3>⑥ 交易日誌與模式診斷</h3>
+        <div class="src">影片第 15 段：只充值不提現、階梯式虧損，是模式錯誤的訊號；不提現＋亂補倉＋磨損與黑天鵝，歸零機率逼近 100%。資料只存在這台裝置的瀏覽器，請定期按「複製 CSV」備份。</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <input type="number" id="jAmt" placeholder="金額 USDT" style="width:140px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px">
+          <button class="mini" id="jDep">記錄充值（開新一份）</button><button class="mini" id="jWd">記錄提現</button>
+          <button class="mini" id="jCsv">複製 CSV</button><button class="mini" id="jClear">清空日誌</button><span class="hint" id="jMsg"></span>
+        </div>
+        <div id="jDiag"></div>
+        <div class="tblwrap"><table><thead><tr><th>時間</th><th>類型</th><th>商品</th><th>單型</th><th>方向</th><th>槓桿</th><th>保證金</th><th>進場</th><th>止損</th><th>止盈</th><th>答題</th><th>結果（份額 %）</th><th></th></tr></thead><tbody id="jBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+  <section id="imp">
+    <h2 style="margin:0 0 6px;font-size:16px">OpenMarket 數據來源</h2>
+    <p class="note">填入你的 OpenMarket API 金鑰後，「即時行情」與「分析」會優先從 OpenMarket（api.openmarket.xyz）抓 K 線，抓不到再改用 Binance。金鑰只存在這台裝置的瀏覽器，不會上傳。OpenMarket 目前支援 Binance 合約等加密貨幣交易所與 CME，不含美股 ETF（如 SOXX）。</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 6px">
+      <input id="omKey" type="password" autocomplete="off" placeholder="X-OpenMarket-Key" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;min-width:300px">
+      <select id="omEx" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit">
+        <option>BINANCE_FUTURES</option><option>BINANCE</option><option>BYBIT</option><option>OKEX_SWAP</option><option>HYPERLIQUID_FUTURES</option><option>CME</option>
+      </select>
+      <button class="btn" id="omSave">儲存並測試</button>
+      <button id="omClear" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer">清除金鑰</button>
+    </div>
+    <div class="note" id="omMsg"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <h2 style="margin:0 0 6px;font-size:16px">匯入即時 K 線資料</h2>
+    <p class="note">這個頁面無法直接連線到 Binance，請用下面的方法取得資料後上傳或貼上，分析引擎會用同一套規則逐根計算。</p>
+    <ol class="note" style="padding-left:18px">
+      <li>在瀏覽器打開網址（可改 <b>symbol</b> 與 <b>interval</b>：15m、1h、4h、1d…）：<br>
+        <code>https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&amp;interval=4h&amp;limit=1000</code></li>
+      <li>按 Ctrl+S（Mac：⌘+S）存成 .json 檔，或全選複製內容。</li>
+      <li>在下方選擇檔案，或把內容貼到文字框後按「開始分析」。也接受 CSV：<code>時間,開,高,低,收,量</code>。</li>
+    </ol>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0">
+      <input type="file" id="file" accept=".json,.csv,.txt">
+      <input id="symName" placeholder="商品名稱（選填，例：ETHUSDT 1h）" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;min-width:260px">
+    </div>
+    <textarea id="paste" placeholder='[[1795420800000,"61449.4","61768.8","61076.8","61768.8","9449.0",...], ...]'></textarea>
+    <div style="margin-top:10px"><button class="btn" id="btnParse">開始分析</button></div>
+    <div class="err" id="impErr"></div>
+  </section>
+</main>
+
+<div id="rpt"><div class="box" id="rptBox"></div></div>
+<script src="lwc.js"></script>
+<script>
+(() => {
+'use strict';
+const UP = '#2EBD85', DN = '#F6465D', MU = '#848E9C';
+const TZ = 8 * 3600; // display in UTC+8
+
+/* ---------- helpers ---------- */
+const fmt = (x, d) => { if (x == null || !isFinite(x)) return '—'; d = d ?? (cur && cur.dp != null ? cur.dp : 1); return x.toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}); };
+const dpOf = p => p < 10 ? 4 : p < 1000 ? 2 : 1;
+const fmtP = x => x == null || !isFinite(x) ? '—' : (x >= 0 ? '+' : '') + x.toFixed(2) + '%';
+const fmtV = v => v == null ? '—' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0);
+const pad = n => String(n).padStart(2, '0');
+function fmtT(t, daily) {
+  const d = new Date((t + TZ) * 1000);
+  const s = `${d.getUTCFullYear()}/${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}`;
+  return daily ? s : `${s} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function sma(a, n) {
+  const r = new Array(a.length).fill(null); let s = 0;
+  for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) r[i] = s / n; }
+  return r;
+}
+function rsiCalc(c, n = 14) {
+  const r = new Array(c.length).fill(null); let g = 0, l = 0;
+  for (let i = 1; i < c.length; i++) {
+    const d = c[i] - c[i - 1], u = Math.max(d, 0), w = Math.max(-d, 0);
+    if (i <= n) { g += u; l += w; if (i === n) { g /= n; l /= n; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * (n - 1) + u) / n; l = (l * (n - 1) + w) / n; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  }
+  return r;
+}
+function atrCalc(b, n = 14) {
+  const r = new Array(b.length).fill(null); let a = 0;
+  for (let i = 0; i < b.length; i++) {
+    const tr = i === 0 ? b[i].h - b[i].l : Math.max(b[i].h - b[i].l, Math.abs(b[i].h - b[i - 1].c), Math.abs(b[i].l - b[i - 1].c));
+    if (i < n) { a += tr; if (i === n - 1) { a /= n; r[i] = a; } } else { a = (a * (n - 1) + tr) / n; r[i] = a; }
+  }
+  return r;
+}
+
+/* ---------- signal engine ---------- */
+function analyze(bars, H) {
+  const N = bars.length, C = bars.map(b => b.c), V = bars.map(b => b.v ?? 0);
+  const ma7 = sma(C, 7), ma25 = sma(C, 25), ma99 = sma(C, 99), vma = sma(V, 20), rsi = rsiCalc(C), atr = atrCalc(bars);
+  const hi20 = new Array(N).fill(null), lo20 = new Array(N).fill(null);
+  for (let i = 20; i < N; i++) { let h = -Infinity, l = Infinity; for (let k = i - 20; k < i; k++) { h = Math.max(h, bars[k].h); l = Math.min(l, bars[k].l); } hi20[i] = h; lo20[i] = l; }
+  const cross = (a, b, i) => (i < 1 || a[i] == null || b[i] == null || a[i - 1] == null || b[i - 1] == null) ? 0 :
+    (a[i - 1] <= b[i - 1] && a[i] > b[i]) ? 1 : (a[i - 1] >= b[i - 1] && a[i] < b[i]) ? -1 : 0;
+  const pcross = (m, i) => (i < 1 || m[i] == null || m[i - 1] == null) ? 0 :
+    (C[i - 1] <= m[i - 1] && C[i] > m[i]) ? 1 : (C[i - 1] >= m[i - 1] && C[i] < m[i]) ? -1 : 0;
+
+  const out = [], pend = [], allPats = [], evScore = new Array(N).fill(0), daily = N > 1 && bars[1].t - bars[0].t >= 86400;
+  for (let i = 0; i < N; i++) {
+    const b = bars[i], p = bars[i - 1], pp = bars[i - 2];
+    const S = []; const add = (d, w, name, desc, cat) => S.push({d, w, name, desc, cat});
+    const body = Math.abs(b.c - b.o), rng = Math.max(b.h - b.l, 1e-9);
+    const upper = b.h - Math.max(b.o, b.c), lower = Math.min(b.o, b.c) - b.l, green = b.c >= b.o;
+    const chg = p ? (b.c - p.c) / p.c * 100 : null;
+    const vr = (i >= 20 && vma[i - 1] && b.v != null) ? b.v / vma[i - 1] : null;
+    const A = atr[i] || rng;
+    const vtag = vr == null ? '—' : vr >= 2.5 ? '爆量' : vr >= 1.5 ? '放量' : vr < 0.7 ? '量縮' : '量平';
+    let trend = '資料不足';
+    if (ma99[i] != null) trend = ma7[i] > ma25[i] && ma25[i] > ma99[i] ? '多頭排列' : ma7[i] < ma25[i] && ma25[i] < ma99[i] ? '空頭排列' : '均線糾結';
+
+    // 1) 量價關係
+    if (vr != null && p) {
+      const up = b.c > p.c;
+      if (up && vr >= 1.5) add(1, 2, '價漲量增', `收漲 ${fmtP(chg)}，量為均量 ${vr.toFixed(1)} 倍，買盤主動推升`, '量價');
+      else if (!up && vr >= 1.5) add(-1, 2, '價跌量增', `收跌 ${fmtP(chg)}，量為均量 ${vr.toFixed(1)} 倍，賣盤主動出貨`, '量價');
+      else if (up && vr < 0.7) add(-1, 0.5, '價漲量縮', `上漲但量僅均量 ${vr.toFixed(1)} 倍，追價意願不足（量價背離）`, '量價');
+      else if (!up && vr < 0.7) add(1, 0.5, '價跌量縮', `下跌但量縮至均量 ${vr.toFixed(1)} 倍，賣壓減輕`, '量價');
+    }
+    // 2) 量能高潮
+    if (vr != null && vr >= 2.5 && hi20[i] != null) {
+      if (b.l <= lo20[i] && (lower >= 0.35 * rng || b.c - b.l >= 0.5 * rng))
+        add(1, 3, '賣壓高潮（爆量止跌）', `跌破前 20 根低點後爆量 ${vr.toFixed(1)} 倍，卻收在 K 線上半部，恐慌賣盤被承接，常見於短線底部`, '量價');
+      else if (b.h >= hi20[i] && (upper >= 0.35 * rng || b.h - b.c >= 0.5 * rng))
+        add(-1, 3, '買盤高潮（爆量滯漲）', `突破前 20 根高點後爆量 ${vr.toFixed(1)} 倍，卻收在 K 線下半部，追價盤被倒貨，常見於短線頭部`, '量價');
+    }
+    // 3) 突破 / 跌破
+    if (hi20[i] != null && p && hi20[i - 1] != null) {
+      if (b.c > hi20[i] && !(p.c > hi20[i - 1])) {
+        if (vr != null && vr >= 1.3) add(1, 3, '帶量突破', `收盤突破前 20 根高點 ${fmt(hi20[i])}，量為均量 ${vr.toFixed(1)} 倍，突破較可信`, '型態');
+        else add(1, 1, '無量突破', `收盤突破前 20 根高點 ${fmt(hi20[i])}，但量能不足，需防假突破`, '型態');
+      }
+      if (b.c < lo20[i] && !(p.c < lo20[i - 1])) {
+        if (vr != null && vr >= 1.3) add(-1, 3, '帶量跌破', `收盤跌破前 20 根低點 ${fmt(lo20[i])}，量為均量 ${vr.toFixed(1)} 倍，支撐失守`, '型態');
+        else add(-1, 1, '無量跌破', `收盤跌破前 20 根低點 ${fmt(lo20[i])}，量能不大，留意是否快速收回（假跌破）`, '型態');
+      }
+    }
+    // 4) K 線型態（依教學影片 7 種型態：Pin Bar ×2、十字線、吞噬 ×2、晨星、暮星）
+    //    每個型態記下「進場觸發價」與「停損價」，之後 3 根內收盤突破觸發價＝確認，觸及停損＝失敗
+    //    影片原則：型態必須搭配其他共振條件（confluence）才可交易
+    const ev = {det: [], conf: [], fail: []};
+    // 4a) 先結算前面尚未結算的型態（只用到當根以前的資料，沒有偷看未來）
+    for (const pt of pend) {
+      if (pt.done) continue;
+      const k = i - pt.i;
+      if (pt.d > 0 ? b.l < pt.stop : b.h > pt.stop) { pt.done = true; pt.status = '失敗'; pt.at = i; ev.fail.push(pt);
+        add(-pt.d, 1.5, `${pt.name}失敗`, `${fmtT(pt.t, daily)} 的${pt.name}${pt.d > 0 ? '跌破' : '突破'}停損 ${fmt(pt.stop)}，型態失效，反向訊號`, '型態'); }
+      else if (pt.d > 0 ? b.c > pt.trig : b.c < pt.trig) { pt.done = true; pt.status = '確認'; pt.at = i; ev.conf.push(pt);
+        add(pt.d, 2, `${pt.name}確認`, `${fmtT(pt.t, daily)} 的${pt.name}在第 ${k} 根收盤${pt.d > 0 ? '突破' : '跌破'}觸發價 ${fmt(pt.trig)}；依影片做法進場，停損 ${fmt(pt.stop)}`, '型態'); }
+      else if (k >= 3) { pt.done = true; pt.status = '逾時未確認'; pt.at = i; }
+    }
+    // 4b) 共振條件
+    const conf = d => {
+      const c = [];
+      if (d > 0) {
+        if (lo20[i] != null && b.l <= lo20[i] + 0.5 * A) c.push('位於前 20 根低點支撐');
+        else if ([ma25[i], ma99[i]].some(m => m != null && b.l <= m && b.c >= m)) c.push('回測均線獲撐');
+        if (i >= 6 && C[i - 1] < C[i - 6] - A) c.push('前段明顯下跌（反轉位置）');
+        if (rsi[i] != null && rsi[i] < 40) c.push(`RSI ${rsi[i].toFixed(0)} 偏低`);
+      } else {
+        if (hi20[i] != null && b.h >= hi20[i] - 0.5 * A) c.push('位於前 20 根高點壓力');
+        else if ([ma25[i], ma99[i]].some(m => m != null && b.h >= m && b.c <= m)) c.push('反彈遇均線壓力');
+        if (i >= 6 && C[i - 1] > C[i - 6] + A) c.push('前段明顯上漲（反轉位置）');
+        if (rsi[i] != null && rsi[i] > 60) c.push(`RSI ${rsi[i].toFixed(0)} 偏高`);
+      }
+      if (vr != null && vr >= 1.2) c.push(`量能放大 ${vr.toFixed(1)}x`);
+      return c;
+    };
+    const det = (d, name, no, trig, stop, why) => {
+      const c = conf(d), pt = {i, t: b.t, d, name, no, trig, stop, conf: c, status: '等待確認'};
+      pend.push(pt); ev.det.push(pt); allPats.push(pt);
+      const w = c.length === 0 ? 0.5 : Math.min(2, 0.5 + 0.5 * c.length);
+      add(d, w, name, `${why}。共振：${c.length ? c.join('、') : '無（影片提醒：沒有共振不宜交易）'}。觸發價 ${fmt(trig)}、停損 ${fmt(stop)}`, '型態');
+    };
+    const bodyR = body / rng;
+    // #1 多頭 Pin Bar：小實體、上影極短、下影很長（賣方壓低→低價引發買單→買方推回）
+    if (rng >= 0.6 * A && lower >= 0.6 * rng && bodyR <= 0.35 && upper <= 0.15 * rng)
+      det(1, '多頭 Pin Bar', 1, b.h, b.l, `下影線佔整根 ${(lower / rng * 100).toFixed(0)}%，賣方壓低後買方強力推回`);
+    // #2 空頭 Pin Bar：小實體、下影極短、上影很長
+    if (rng >= 0.6 * A && upper >= 0.6 * rng && bodyR <= 0.35 && lower <= 0.15 * rng)
+      det(-1, '空頭 Pin Bar', 2, b.l, b.h, `上影線佔整根 ${(upper / rng * 100).toFixed(0)}%，買方推高後賣方強力壓回`);
+    // #3 十字線：開收幾乎相同、上下影接近 → 本身無方向，出現在趨勢末端才有意義
+    if (rng >= 0.5 * A && bodyR <= 0.1 && Math.min(upper, lower) >= 0.3 * rng) {
+      if (i >= 6 && C[i - 1] < C[i - 6] - A) det(1, '底部十字線', 3, b.h, b.l, '下跌後出現開收幾乎相同的十字線，多空拉鋸、賣壓減弱');
+      else if (i >= 6 && C[i - 1] > C[i - 6] + A) det(-1, '頂部十字線', 3, b.l, b.h, '上漲後出現開收幾乎相同的十字線，多空拉鋸、買盤減弱');
+      else add(0, 0, '十字線', '多空勢均力敵、無方向；出現在趨勢末端才具反轉意義', '型態');
+    }
+    if (p) {
+      const pb = Math.abs(p.c - p.o);
+      // #4 多頭吞噬：大紅 K 完全吞沒前一根黑 K
+      if (green && p.c < p.o && b.c >= p.o && b.o <= p.c && body > pb && body >= 0.5 * A)
+        det(1, '多頭吞噬', 4, b.h, Math.min(b.l, p.l), `紅 K 實體完全吞沒前一根黑 K${b.h >= p.h && b.l <= p.l ? '（連影線都吞沒）' : ''}，買方奪回主導`);
+      // #5 空頭吞噬：大黑 K 完全吞沒前一根紅 K
+      if (!green && p.c > p.o && b.c <= p.o && b.o >= p.c && body > pb && body >= 0.5 * A)
+        det(-1, '空頭吞噬', 5, b.l, Math.max(b.h, p.h), `黑 K 實體完全吞沒前一根紅 K${b.h >= p.h && b.l <= p.l ? '（連影線都吞沒）' : ''}，賣方奪回主導`);
+    }
+    if (pp && p) {
+      const b1 = Math.abs(pp.c - pp.o), b2 = Math.abs(p.c - p.o);
+      // #6 晨星：長黑 → 十字線/Pin Bar（紅綠皆可）→ 長紅；長紅收得越高越強
+      if (pp.c < pp.o && b1 >= 0.8 * A && b2 <= 0.35 * b1 && green && body >= 0.6 * b1 && b.c > (pp.o + pp.c) / 2)
+        det(1, '晨星', 6, b.h, Math.min(pp.l, p.l, b.l), `長黑→小實體→長紅，紅 K ${b.c >= pp.o ? '收復整根長黑' : '收復長黑一半以上'}，買方扭轉局勢`);
+      // #7 暮星：長紅 → 十字線 → 長黑
+      if (pp.c > pp.o && b1 >= 0.8 * A && b2 <= 0.35 * b1 && !green && body >= 0.6 * b1 && b.c < (pp.o + pp.c) / 2)
+        det(-1, '暮星', 7, b.l, Math.max(pp.h, p.h, b.h), `長紅→小實體→長黑，黑 K ${b.c <= pp.o ? '跌破整根長紅' : '跌回長紅一半以下'}，賣方扭轉局勢`);
+    }
+    // 型態事件分數（給趨勢指標用）：確認 +1×品質、失敗 −1
+    evScore[i] = ev.conf.reduce((s, pt) => s + pt.d * (1 + 0.25 * Math.min(pt.conf.length, 4)), 0) + ev.fail.reduce((s, pt) => s - pt.d, 0);
+    if (body >= 1.5 * A) add(green ? 1 : -1, 1.5, green ? '長紅 K' : '長黑 K', `實體達 ATR 的 ${(body / A).toFixed(1)} 倍，${green ? '多' : '空'}方強勢表態`, 'K線');
+    // 5) 均線
+    const x1 = cross(ma7, ma25, i), x2 = cross(ma25, ma99, i), c99 = pcross(ma99, i), c25 = pcross(ma25, i);
+    if (x1) add(x1, 1.5, x1 > 0 ? 'MA7 上穿 MA25（黃金交叉）' : 'MA7 下穿 MA25（死亡交叉）', x1 > 0 ? '短期均線翻多，短線動能轉強' : '短期均線翻空，短線動能轉弱', '均線');
+    if (x2) add(x2, 2, x2 > 0 ? 'MA25 上穿 MA99（中期黃金交叉）' : 'MA25 下穿 MA99（中期死亡交叉）', x2 > 0 ? '中期趨勢轉多' : '中期趨勢轉空', '均線');
+    if (c99) add(c99, 2, c99 > 0 ? '收盤站上 MA99' : '收盤跌破 MA99', c99 > 0 ? `收復長期均線 ${fmt(ma99[i])}，長線轉強` : `失守長期均線 ${fmt(ma99[i])}，長線轉弱`, '均線');
+    else if (c25) add(c25, 1, c25 > 0 ? '收盤站上 MA25' : '收盤跌破 MA25', c25 > 0 ? `站回中期均線 ${fmt(ma25[i])}` : `跌破中期均線 ${fmt(ma25[i])}`, '均線');
+    if (trend === '多頭排列') add(1, 0.5, '均線多頭排列', 'MA7 > MA25 > MA99，趨勢偏多', '趨勢');
+    else if (trend === '空頭排列') add(-1, 0.5, '均線空頭排列', 'MA7 < MA25 < MA99，趨勢偏空', '趨勢');
+    // 6) RSI 動能
+    if (rsi[i] != null && rsi[i - 1] != null) {
+      if (rsi[i - 1] < 30 && rsi[i] >= 30) add(1, 1, 'RSI 脫離超賣', `RSI 由 ${rsi[i - 1].toFixed(0)} 回升至 ${rsi[i].toFixed(0)}`, '動能');
+      else if (rsi[i] < 30) add(1, 0.5, 'RSI 超賣', `RSI ${rsi[i].toFixed(0)}，短線跌深，反彈機率升高`, '動能');
+      if (rsi[i - 1] > 70 && rsi[i] <= 70) add(-1, 1, 'RSI 跌回 70 以下', `RSI 由 ${rsi[i - 1].toFixed(0)} 回落至 ${rsi[i].toFixed(0)}`, '動能');
+      else if (rsi[i] > 70) add(-1, 0.5, 'RSI 超買', `RSI ${rsi[i].toFixed(0)}，短線漲多，留意拉回`, '動能');
+    }
+    if (i >= 26 && rsi[i] != null) {
+      let jl = -1, mn = Infinity, jh = -1, mx = -Infinity;
+      for (let k = i - 25; k <= i - 4; k++) { if (bars[k].l < mn) { mn = bars[k].l; jl = k; } if (bars[k].h > mx) { mx = bars[k].h; jh = k; } }
+      if (b.l < mn && rsi[jl] != null && rsi[jl] < 35 && rsi[i] > rsi[jl] + 3)
+        add(1, 1.5, 'RSI 底背離', `價格創低（${fmt(b.l)} < ${fmt(mn)}），RSI 卻墊高（${rsi[i].toFixed(0)} > ${rsi[jl].toFixed(0)}），下跌動能衰退`, '動能');
+      if (b.h > mx && rsi[jh] != null && rsi[jh] > 65 && rsi[i] < rsi[jh] - 3)
+        add(-1, 1.5, 'RSI 頂背離', `價格創高（${fmt(b.h)} > ${fmt(mx)}），RSI 卻走低（${rsi[i].toFixed(0)} < ${rsi[jh].toFixed(0)}），上漲動能衰退`, '動能');
+    }
+
+    const score = S.reduce((s, x) => s + x.d * x.w, 0);
+    const fwd = i + H < N ? (bars[i + H].c / b.c - 1) * 100 : null;
+    out.push({i, b, chg, vr, vtag, trend, ma7: ma7[i], ma25: ma25[i], ma99: ma99[i], vma: vma[i - 1] ?? null, rsi: rsi[i], atr: A,
+      hi20: hi20[i], lo20: lo20[i], body, rng, upper, lower, S, score, fwd, ev});
+  }
+  // 型態趨勢指標 PTI：最近 20 根「已確認 − 已失敗」型態的多空淨比例，−100～+100
+  const PTI_N = 20, pti = new Array(N).fill(null);
+  for (let i = PTI_N; i < N; i++) {
+    let net = 0, gross = 0, cnt = 0;
+    for (let k = i - PTI_N + 1; k <= i; k++) { net += evScore[k]; gross += Math.abs(evScore[k]); if (evScore[k]) cnt++; }
+    pti[i] = gross ? 100 * net / gross * Math.min(1, cnt / 3) : 0;   // 事件少於 3 件時打折，避免單一事件把指標推到極端
+    out[i].pti = pti[i];
+  }
+  return {rows: out, ma7, ma25, ma99, vma, pti, pats: allPats, H};
+}
+const ptiState = v => v == null ? ['資料不足', 'b-neu'] : v >= 40 ? ['多方主導', 'b-up'] : v <= -40 ? ['空方主導', 'b-dn'] : ['多空拉鋸', 'b-neu'];
+
+function verdictOf(s) {
+  if (s >= 4) return ['強烈看多', 'b-up2']; if (s >= 2) return ['偏多', 'b-up'];
+  if (s > -2) return ['中性', 'b-neu']; if (s > -4) return ['偏空', 'b-dn']; return ['強烈看空', 'b-dn2'];
+}
+function advice(r) {
+  const s = r.score, t = r.trend, b = r.b;
+  if (s >= 2) {
+    if (t === '空頭排列') return `逆勢反彈訊號：均線仍是空頭排列，宜視為反彈、小倉位短打，停損可設在本根低點 ${fmt(b.l)} 下方；上方先看 MA25 ${fmt(r.ma25)}。`;
+    if (t === '多頭排列') return `順勢做多訊號：與趨勢同方向，可依計畫分批進場，停損參考本根低點 ${fmt(b.l)}。`;
+    return `均線糾結中的偏多訊號：方向未明，建議等下一根收盤站穩 ${fmt(b.c)} 之上再確認。`;
+  }
+  if (s <= -2) {
+    if (t === '多頭排列') return `多頭趨勢中的回檔訊號：先觀察 MA25 ${fmt(r.ma25)} 能否守住，守住前不急著翻空。`;
+    if (t === '空頭排列') return `順勢偏空訊號：反彈遇壓可分批佈空，停損參考本根高點 ${fmt(b.h)}。`;
+    return `均線糾結中的偏空訊號：等下一根收盤跌破 ${fmt(b.l)} 再確認。`;
+  }
+  const lv = r.hi20 != null ? `帶量突破 ${fmt(r.hi20)} 或跌破 ${fmt(r.lo20)}` : '方向明朗';
+  return `多空訊號互相抵銷，暫無明確方向；等待${lv}再行動。`;
+}
+
+/* ---------- state ---------- */
+const DS = {};
+let cur = null, an = null, idxByTime = new Map(), pinned = null, hovered = null;
+
+const chartEl = document.getElementById('chart');
+const chart = LightweightCharts.createChart(chartEl, {
+  autoSize: true,
+  layout: {background: {type: 'solid', color: '#181A20'}, textColor: MU, fontFamily: 'Noto Sans TC, sans-serif', fontSize: 11},
+  grid: {vertLines: {color: '#20242C'}, horzLines: {color: '#20242C'}},
+  crosshair: {mode: 0, vertLine: {color: '#5E6673', labelBackgroundColor: '#2B3139'}, horzLine: {color: '#5E6673', labelBackgroundColor: '#2B3139'}},
+  rightPriceScale: {borderColor: '#2B3139', minimumWidth: 72, scaleMargins: {top: 0.05, bottom: 0.27}},
+  timeScale: {borderColor: '#2B3139', timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: 7, visible: false},
+  localization: {locale: 'zh-TW', timeFormatter: t => fmtT(t - TZ, cur && cur.daily)},
+});
+const sC = chart.addCandlestickSeries({upColor: UP, downColor: DN, wickUpColor: UP, wickDownColor: DN, borderVisible: false, priceLineColor: '#5E6673'});
+const sV = chart.addHistogramSeries({priceScaleId: 'vol', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
+chart.priceScale('vol').applyOptions({scaleMargins: {top: 0.78, bottom: 0}});
+const ptiEl = document.getElementById('ptiChart');
+const chart2 = LightweightCharts.createChart(ptiEl, {
+  autoSize: true,
+  layout: {background: {type: 'solid', color: '#181A20'}, textColor: MU, fontFamily: 'Noto Sans TC, sans-serif', fontSize: 11},
+  grid: {vertLines: {color: '#20242C'}, horzLines: {visible: false}},
+  crosshair: {mode: 0, vertLine: {color: '#5E6673', labelBackgroundColor: '#2B3139'}, horzLine: {visible: false, labelVisible: false}},
+  rightPriceScale: {borderColor: '#2B3139', minimumWidth: 72, scaleMargins: {top: 0.22, bottom: 0.08}},
+  timeScale: {borderColor: '#2B3139', timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: 7},
+  localization: {locale: 'zh-TW', timeFormatter: t => fmtT(t - TZ, cur && cur.daily)},
+});
+const sPTI = chart2.addLineSeries({color: '#5FC3D7', lineWidth: 2, lastValueVisible: true, priceLineVisible: false, crosshairMarkerVisible: true,
+  autoscaleInfoProvider: () => ({priceRange: {minValue: -100, maxValue: 100}}), priceFormat: {type: 'price', precision: 0, minMove: 1}});
+let syncing = false;
+const syncRange = (from, to) => from.timeScale().subscribeVisibleLogicalRangeChange(r => { if (!r || syncing) return; syncing = true; to.timeScale().setVisibleLogicalRange(r); syncing = false; });
+syncRange(chart, chart2); syncRange(chart2, chart);
+[[40, '#2EBD85', '+40'], [0, '#5E6673', ''], [-40, '#F6465D', '−40']].forEach(([v, c, t]) => sPTI.createPriceLine({price: v, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t}));
+const sVM = chart.addLineSeries({priceScaleId: 'vol', color: '#5FC3D7', lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false});
+const lineOpt = c => ({color: c, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false});
+const s7 = chart.addLineSeries(lineOpt('#F0B90B')), s25 = chart.addLineSeries(lineOpt('#EB40B5')), s99 = chart.addLineSeries(lineOpt('#B385F8'));
+
+function setMarkers() {
+  const thr = +document.getElementById('thr').value, m = [];
+  for (const r of an.rows) {
+    const isPin = pinned === r.i;
+    if (Math.abs(r.score) >= thr) {
+      const up = r.score > 0;
+      m.push({time: r.b.t + TZ, position: up ? 'belowBar' : 'aboveBar', color: isPin ? '#F0B90B' : (up ? UP : DN),
+        shape: up ? 'arrowUp' : 'arrowDown', text: Math.abs(r.score) >= 6 ? (up ? '強多' : '強空') : ''});
+    } else if (isPin) m.push({time: r.b.t + TZ, position: 'aboveBar', color: '#F0B90B', shape: 'circle', text: ''});
+  }
+  sC.setMarkers(m);
+}
+
+let curKey = null;
+function load(key, keep) {
+  const prevRange = keep ? chart.timeScale().getVisibleLogicalRange() : null, prevPin = keep ? pinned : null;
+  curKey = key; cur = DS[key];
+  if (cur.dp == null) cur.dp = dpOf(cur.bars[cur.bars.length - 1].c);
+  sC.applyOptions({priceFormat: {type: 'price', precision: cur.dp, minMove: Math.pow(10, -cur.dp)}});
+  [s7, s25, s99].forEach(x => x.applyOptions({priceFormat: {type: 'price', precision: cur.dp, minMove: Math.pow(10, -cur.dp)}})); pinned = prevPin != null && prevPin < DS[key].bars.length ? prevPin : null;
+  an = analyze(cur.bars, cur.H);
+  idxByTime = new Map(cur.bars.map((b, i) => [b.t + TZ, i]));
+  const T = b => b.t + TZ;
+  sC.setData(cur.bars.map(b => ({time: T(b), open: b.o, high: b.h, low: b.l, close: b.c})));
+  sV.setData(cur.bars.map(b => ({time: T(b), value: b.v ?? 0, color: b.c >= b.o ? 'rgba(46,189,133,.55)' : 'rgba(246,70,93,.55)'})));
+  const line = arr => cur.bars.map((b, i) => arr[i] == null ? {time: T(b)} : {time: T(b), value: arr[i]});
+  sVM.setData(cur.bars.map((b, i) => an.vma[i] == null ? {time: T(b)} : {time: T(b), value: an.vma[i]}));
+  s7.setData(line(an.ma7)); s25.setData(line(an.ma25)); s99.setData(line(an.ma99));
+  setMarkers();
+  const n = cur.bars.length;
+  sPTI.setData(cur.bars.map((b, i) => an.pti[i] == null ? {time: T(b)} : {time: T(b), value: an.pti[i], color: an.pti[i] >= 40 ? '#2EBD85' : an.pti[i] <= -40 ? '#F6465D' : '#5FC3D7'}));
+  if (prevRange) chart.timeScale().setVisibleLogicalRange(prevRange);
+  else chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - viewN()), to: n + 4});
+  document.getElementById('sub').textContent = cur.sub;
+  const r0 = an.rows[pinned ?? n - 1]; renderPanel(r0); renderLegend(r0); renderStats();
+}
+
+/* ---------- rendering ---------- */
+function sigHTML(x) {
+  const ic = x.d > 0 ? '<span class="up">▲</span>' : x.d < 0 ? '<span class="dn">▼</span>' : '<span class="mu">●</span>';
+  const w = x.d === 0 ? '<span class="mu">觀察</span>' : `<span class="${x.d > 0 ? 'up' : 'dn'}">${x.d > 0 ? '+' : '−'}${x.w}</span>`;
+  return `<div class="sig"><div>${ic}</div><div class="n">${esc(x.name)}<span class="tag">${x.cat}</span></div><div class="w num">${w}</div><div class="d">${esc(x.desc)}</div></div>`;
+}
+function patHTML(r) {
+  const out = [];
+  for (const pt of r.ev.det) {
+    const st = pt.i === an.rows.length - 1 || pt.status === '等待確認' ? '等待確認' : pt.status;
+    const cls = st === '確認' ? 'up' : st === '失敗' ? 'dn' : 'mu';
+    out.push(`<div class="sig"><div class="${pt.d > 0 ? 'up' : 'dn'}">${pt.d > 0 ? '▲' : '▼'}</div><div class="n">#${pt.no} ${esc(pt.name)}<span class="tag">本根出現</span></div><div class="w ${cls}">${st}${pt.at != null && st !== '等待確認' ? `（第 ${pt.at - pt.i} 根）` : ''}</div>
+      <div class="d">觸發 ${fmt(pt.trig)}　停損 ${fmt(pt.stop)}　共振 ${pt.conf.length} 項${pt.conf.length ? '：' + esc(pt.conf.join('、')) : '（不宜交易）'}</div></div>`);
+  }
+  for (const pt of r.ev.conf) out.push(`<div class="sig"><div class="${pt.d > 0 ? 'up' : 'dn'}">✓</div><div class="n">${esc(pt.name)}確認<span class="tag">${fmtT(pt.t, cur.daily)} 出現</span></div><div class="w up">進場</div><div class="d">收盤${pt.d > 0 ? '突破' : '跌破'}觸發價 ${fmt(pt.trig)}，停損 ${fmt(pt.stop)}</div></div>`);
+  for (const pt of r.ev.fail) out.push(`<div class="sig"><div class="${pt.d > 0 ? 'dn' : 'up'}">✗</div><div class="n">${esc(pt.name)}失敗<span class="tag">${fmtT(pt.t, cur.daily)} 出現</span></div><div class="w dn">失效</div><div class="d">觸及停損 ${fmt(pt.stop)}，原型態失效，視為反向訊號</div></div>`);
+  return out.length ? out.join('') : '<div class="note">此根沒有出現影片中的 7 種型態，也沒有型態在此確認或失敗。</div>';
+}
+function renderLegend(r) {
+  const b = r.b, cl = b.c >= b.o ? 'up' : 'dn';
+  document.getElementById('legend').innerHTML =
+    `<span class="num">${fmtT(b.t, cur.daily)}</span>　開 <b class="num ${cl}">${fmt(b.o)}</b> 高 <b class="num ${cl}">${fmt(b.h)}</b> 低 <b class="num ${cl}">${fmt(b.l)}</b> 收 <b class="num ${cl}">${fmt(b.c)}</b> <b class="num ${cl}">${fmtP(r.chg)}</b><br>` +
+    `<span style="color:#F0B90B">MA(7) <b class="num">${fmt(r.ma7)}</b></span>　<span style="color:#EB40B5">MA(25) <b class="num">${fmt(r.ma25)}</b></span>　<span style="color:#B385F8">MA(99) <b class="num">${fmt(r.ma99)}</b></span>　<span style="color:#5FC3D7">量 <b class="num">${fmtV(b.v)}</b> / 均量20 <b class="num">${fmtV(r.vma)}</b></span>　<span style="color:#5FC3D7">型態趨勢指標 PTI <b class="num">${r.pti == null ? '—' : (r.pti >= 0 ? '+' : '') + r.pti.toFixed(0)}</b>（${ptiState(r.pti)[0]}）</span>`;
+}
+function renderPanel(r) {
+  const b = r.b, [vt, vc] = verdictOf(r.score), last = r.i === cur.bars.length - 1;
+  const sorted = [...r.S].sort((a, c) => (c.w * Math.abs(c.d) || 0.01) - (a.w * Math.abs(a.d) || 0.01));
+  const pos = Math.max(0, Math.min(100, 50 + r.score * 6.25));
+  const rel = (m, nm) => m == null ? '' : `<span>${nm}</span><span class="num">${fmt(m)}</span><span class="${b.c >= m ? 'up' : 'dn'}">${b.c >= m ? '價在上方' : '價在下方'} ${fmtP((b.c / m - 1) * 100)}</span>`;
+  const fwd = r.fwd == null ? '<span class="mu">尚無後續數據</span>' :
+    `<span class="num ${r.fwd >= 0 ? 'up' : 'dn'}">${fmtP(r.fwd)}</span>` + (Math.abs(r.score) >= 2 ? ((r.fwd > 0) === (r.score > 0) ? '　<span class="up">✓ 訊號方向正確</span>' : '　<span class="dn">✗ 訊號失準</span>') : '');
+  document.getElementById('panel').innerHTML = `
+  <div class="sec">
+    <h3><span>${pinned === r.i ? '<span class="pin">📌 已鎖定</span>　' : ''}${fmtT(b.t, cur.daily)}　${cur.tfLabel}</span><span class="mu">#${r.i + 1}</span></h3>
+    <div class="big"><span class="px num ${b.c >= b.o ? 'up' : 'dn'}">${fmt(b.c)}</span><span class="num ${r.chg >= 0 ? 'up' : 'dn'}">${fmtP(r.chg)}</span>
+      <span class="badge ${r.vtag === '爆量' || r.vtag === '放量' ? 'b-up' : r.vtag === '量縮' ? 'b-neu' : 'b-neu'}">${r.vtag}${r.vr != null ? ' ' + r.vr.toFixed(2) + 'x' : ''}</span></div>
+    <div class="grid2 num">
+      <span>開</span><span>${fmt(b.o)}</span><span>高</span><span>${fmt(b.h)}</span>
+      <span>低</span><span>${fmt(b.l)}</span><span>振幅</span><span>${fmtP(r.rng / (r.b.o) * 100).replace('+', '')}</span>
+      <span>量</span><span>${fmtV(b.v)}</span><span>RSI14</span><span>${r.rsi == null ? '—' : r.rsi.toFixed(1)}</span>
+    </div>
+    ${last && cur.partialLast ? `<div class="note" style="margin-top:8px">⚠ 此根${curKey === 'h4' || curKey === 'd1' ? '在截圖當下' : '目前'}尚未收盤，量能與型態僅供參考。</div>` : ''}
+  </div>
+  <div class="sec">
+    <h3><span>綜合訊號</span><span class="badge ${vc}">${vt}　${r.score >= 0 ? '+' : ''}${r.score.toFixed(1)}</span></h3>
+    <div class="score"><span class="dn" style="font-size:12px">空</span><div class="meter"><b style="left:${pos}%"></b></div><span class="up" style="font-size:12px">多</span></div>
+    <div class="verdict">${esc(advice(r))}</div>
+  </div>
+  <div class="sec">
+    <h3><span>觸發訊號（${r.S.length}）</span><span class="mu" style="font-size:12px">趨勢：${r.trend}</span></h3>
+    ${sorted.length ? sorted.map(sigHTML).join('') : '<div class="note">此根沒有觸發任何規則。</div>'}
+  </div>
+  <div class="sec">
+    <h3><span>影片型態追蹤</span><span class="badge ${ptiState(r.pti)[1]}">PTI ${r.pti == null ? '—' : (r.pti >= 0 ? '+' : '') + r.pti.toFixed(0)} · ${ptiState(r.pti)[0]}</span></h3>
+    ${patHTML(r)}
+  </div>
+  <div class="sec">
+    <h3><span>關鍵價位</span></h3>
+    <div class="lv">
+      ${r.hi20 != null ? `<span>前 20 根高點（壓力）</span><span class="num">${fmt(r.hi20)}</span><span class="mu">距 ${fmtP((r.hi20 / b.c - 1) * 100)}</span>` : ''}
+      ${r.lo20 != null ? `<span>前 20 根低點（支撐）</span><span class="num">${fmt(r.lo20)}</span><span class="mu">距 ${fmtP((r.lo20 / b.c - 1) * 100)}</span>` : ''}
+      ${rel(r.ma7, 'MA7')}${rel(r.ma25, 'MA25')}${rel(r.ma99, 'MA99')}
+    </div>
+  </div>
+  <div class="sec">
+    <h3><span>事後驗證：${cur.hLabel}後</span></h3>
+    <div>${fwd}</div>
+  </div>
+  <div class="sec note">
+    操作：滑鼠移到 K 線上即時顯示；<b>點一下鎖定</b>此根，再點一次或按 Esc 解除；鎖定後可用 ← → 逐根移動。<br>
+    評分規則：量價、量能高潮、突破／跌破、K 線型態、均線交叉、RSI 動能各自加減分，總分 ≥ +4 強烈看多、+2～+4 偏多、−2～+2 中性、−4～−2 偏空、≤ −4 強烈看空。
+  </div>`;
+}
+function renderTip(r, pt) {
+  const tip = document.getElementById('tip'), b = r.b, [vt, vc] = verdictOf(r.score);
+  const top = [...r.S].filter(x => x.d !== 0).sort((a, c) => c.w - a.w).slice(0, 4);
+  tip.innerHTML = `<div class="t1"><span class="num">${fmtT(b.t, cur.daily)}</span><span class="badge ${vc}">${vt} ${r.score >= 0 ? '+' : ''}${r.score.toFixed(1)}</span></div>
+    <div><span class="px num ${b.c >= b.o ? 'up' : 'dn'}">${fmt(b.c)}</span> <span class="num ${r.chg >= 0 ? 'up' : 'dn'}">${fmtP(r.chg)}</span>
+    <span class="mu">　${r.vtag}${r.vr != null ? ' ' + r.vr.toFixed(1) + 'x' : ''}</span></div>
+    ${top.length ? top.map(x => `<div class="pill"><i class="${x.d > 0 ? 'up' : 'dn'}">${x.d > 0 ? '▲' : '▼'}</i><span>${esc(x.name)}</span></div>`).join('') : '<div class="mu" style="margin-top:4px">無明顯訊號</div>'}
+    <div class="mu" style="margin-top:6px;font-size:11.5px">點一下鎖定，右側看完整分析</div>`;
+  tip.style.display = 'block';
+  const W = chartEl.clientWidth, Hh = chartEl.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = pt.x + 18, y = pt.y + 18;
+  if (x + tw > W - 70) x = pt.x - tw - 18;
+  if (y + th > Hh - 30) y = Math.max(8, pt.y - th - 18);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+
+chart2.subscribeCrosshairMove(p => {
+  if (!p.time) return; const i = idxByTime.get(p.time); if (i == null) return;
+  renderLegend(an.rows[i]); if (pinned == null) renderPanel(an.rows[i]);
+});
+chart2.subscribeClick(p => { if (!p.time) return; const i = idxByTime.get(p.time); if (i == null) return; pinned = pinned === i ? null : i; setMarkers(); renderPanel(an.rows[i]); });
+chart.subscribeCrosshairMove(p => {
+  try { if (p.time && an) { const i = idxByTime.get(p.time); if (i != null && an.pti[i] != null) chart2.setCrosshairPosition(an.pti[i], p.time, sPTI); } else chart2.clearCrosshairPosition(); } catch (e) {}
+  const tip = document.getElementById('tip');
+  if (!p.time || !p.point || p.point.x < 0) { tip.style.display = 'none'; hovered = null;
+    const r = an.rows[pinned ?? an.rows.length - 1]; renderLegend(r); if (pinned == null) renderPanel(r); return; }
+  const i = idxByTime.get(p.time); if (i == null) return;
+  hovered = i; const r = an.rows[i];
+  renderLegend(r); renderTip(r, p.point);
+  if (pinned == null) renderPanel(r);
+});
+chart.subscribeClick(p => {
+  if (!p.time) return; const i = idxByTime.get(p.time); if (i == null) return;
+  pinned = pinned === i ? null : i; setMarkers(); renderPanel(an.rows[i]);
+});
+window.addEventListener('keydown', e => {
+  if (!an) return;
+  if (e.key === 'Escape' && pinned != null) { pinned = null; setMarkers(); renderPanel(an.rows[an.rows.length - 1]); }
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && pinned != null) {
+    e.preventDefault();
+    pinned = Math.max(0, Math.min(an.rows.length - 1, pinned + (e.key === 'ArrowRight' ? 1 : -1)));
+    setMarkers(); renderPanel(an.rows[pinned]); renderLegend(an.rows[pinned]);
+    const rg = chart.timeScale().getVisibleLogicalRange();
+    if (rg && (pinned < rg.from + 2 || pinned > rg.to - 2)) { const w = rg.to - rg.from; chart.timeScale().setVisibleLogicalRange({from: pinned - w / 2, to: pinned + w / 2}); }
+  }
+});
+
+/* ---------- statistics ---------- */
+let sortKey = 'n', sortDir = -1;
+function renderStats() {
+  const M = new Map();
+  const push = (name, d, cat, fwd) => { if (!M.has(name)) M.set(name, {name, d, cat, n: 0, sum: 0, win: 0, cnt: 0}); const o = M.get(name); o.n++; if (fwd != null) { o.cnt++; o.sum += fwd; if ((fwd > 0) === (d > 0)) o.win++; } };
+  for (const r of an.rows) {
+    for (const x of r.S) if (x.d !== 0 && x.cat !== '趨勢') push(x.name, x.d, x.cat, r.fwd);
+    if (r.score >= 4) push('【綜合】強烈看多（≥+4）', 1, '綜合', r.fwd);
+    else if (r.score >= 2) push('【綜合】偏多（+2～+4）', 1, '綜合', r.fwd);
+    if (r.score <= -4) push('【綜合】強烈看空（≤−4）', -1, '綜合', r.fwd);
+    else if (r.score <= -2) push('【綜合】偏空（−4～−2）', -1, '綜合', r.fwd);
+  }
+  const base = an.rows.filter(r => r.fwd != null), bAvg = base.reduce((s, r) => s + r.fwd, 0) / base.length, bUp = base.filter(r => r.fwd > 0).length / base.length * 100;
+  let list = [...M.values()].map(o => ({...o, avg: o.cnt ? o.sum / o.cnt : null, wr: o.cnt ? o.win / o.cnt * 100 : null}));
+  list.sort((a, b) => { const va = a[sortKey] ?? -1e9, vb = b[sortKey] ?? -1e9; return typeof va === 'string' ? sortDir * va.localeCompare(vb) : sortDir * (va - vb); });
+  const th = (k, t) => `<th data-k="${k}">${t}${sortKey === k ? (sortDir < 0 ? ' ▼' : ' ▲') : ''}</th>`;
+  document.getElementById('statsWrap').innerHTML = `
+    <h2>訊號回測統計 · ${cur.tfLabel}</h2>
+    <div class="note">統計此資料集中每種訊號出現後 <b>${cur.hLabel}</b> 的報酬。「勝率」指價格走向與訊號方向一致的比例（看空訊號以下跌為勝）。
+    基準：任意一根 K 線 ${cur.hLabel}後平均報酬 <b class="num">${fmtP(bAvg)}</b>、上漲機率 <b class="num">${bUp.toFixed(0)}%</b>。樣本數少於 10 的結果參考價值有限。</div>
+    <div class="tblwrap"><table>
+      <thead><tr>${th('name', '訊號')}${th('cat', '類別')}${th('d', '方向')}${th('n', '次數')}${th('avg', '平均報酬')}${th('wr', '勝率')}</tr></thead>
+      <tbody>${list.map(o => `<tr><td>${esc(o.name)}</td><td class="mu">${o.cat}</td><td class="${o.d > 0 ? 'up' : 'dn'}">${o.d > 0 ? '▲ 看多' : '▼ 看空'}</td>
+        <td class="num">${o.n}</td><td class="num ${o.avg == null ? 'mu' : o.avg >= 0 ? 'up' : 'dn'}">${o.avg == null ? '—' : fmtP(o.avg)}</td>
+        <td class="num ${o.wr == null ? 'mu' : o.wr >= 55 ? 'up' : o.wr < 45 ? 'dn' : ''}">${o.wr == null ? '—' : o.wr.toFixed(0) + '%'}${o.cnt < 10 && o.cnt ? '<span class="mu"> *</span>' : ''}</td></tr>`).join('')}</tbody>
+    </table></div>
+    ${patStatsHTML()}
+    <p class="note" style="margin-top:12px">${esc(cur.note)}</p>`;
+  document.querySelectorAll('#statsWrap th').forEach(el => el.onclick = () => { const k = el.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = -1; } renderStats(); });
+}
+
+function patStats() {
+  const H = an.H, rows = an.rows, N = rows.length, fwdFrom = (i, d) => i + H < N ? d * (rows[i + H].b.c / rows[i].b.c - 1) * 100 : null;
+  const M = new Map();
+  for (const pt of an.pats) {
+    if (!M.has(pt.name)) M.set(pt.name, {name: pt.name, no: pt.no, d: pt.d, n: 0, cf: 0, ok: 0, bad: 0, raw: [], hq: [], conf: []});
+    const o = M.get(pt.name); o.n++; if (pt.conf.length >= 2) o.cf++;
+    const f = fwdFrom(pt.i, pt.d); if (f != null) { o.raw.push(f); if (pt.conf.length >= 2) o.hq.push(f); }
+    if (pt.status === '確認') { o.ok++; const g = fwdFrom(pt.at, pt.d); if (g != null) o.conf.push(g); }
+    if (pt.status === '失敗') o.bad++;
+  }
+  const agg = a => a.length ? {n: a.length, wr: a.filter(x => x > 0).length / a.length * 100, avg: a.reduce((s, x) => s + x, 0) / a.length} : null;
+  return [...M.values()].sort((a, b) => a.no - b.no || b.d - a.d).map(o => ({...o, R: agg(o.raw), Q: agg(o.hq), K: agg(o.conf)}));
+}
+function patStatsHTML() {
+  const L = patStats(), cell = x => x ? `<span class="num ${x.wr >= 55 ? 'up' : x.wr < 45 ? 'dn' : ''}">${x.wr.toFixed(0)}%</span> <span class="mu num">(${x.n})</span>` : '<span class="mu">—</span>';
+  const avg = x => x ? `<span class="num ${x.avg >= 0 ? 'up' : 'dn'}">${fmtP(x.avg)}</span>` : '<span class="mu">—</span>';
+  const P = an.rows.filter(r => r.pti != null && r.fwd != null), grp = (f, t) => { const a = P.filter(f); return a.length ? {n: a.length, up: a.filter(r => r.fwd > 0).length / a.length * 100, avg: a.reduce((s, r) => s + r.fwd, 0) / a.length} : null; };
+  const g = [['PTI ≥ +40（多方主導）', grp(r => r.pti >= 40)], ['−40 < PTI < +40（拉鋸）', grp(r => r.pti > -40 && r.pti < 40)], ['PTI ≤ −40（空方主導）', grp(r => r.pti <= -40)]];
+  return `<h2 style="margin-top:22px">影片型態驗證 · ${esc(cur.tfLabel)}</h2>
+  <div class="note">依教學影片的 7 種型態偵測，勝率皆以型態方向計算（看空型態以下跌為勝），括號內為樣本數。「確認後」＝收盤突破觸發價那根起算 ${cur.hLabel}；「共振 ≥ 2」＝同時符合兩項以上共振條件（支撐/壓力、反轉位置、RSI、放量）。</div>
+  <div class="tblwrap"><table><thead><tr><th>型態</th><th>次數</th><th>確認率</th><th>失敗率</th><th>出現即進場</th><th>共振 ≥ 2</th><th>確認後進場</th><th>確認後平均（順型態方向）</th></tr></thead><tbody>
+  ${L.map(o => `<tr><td>#${o.no} <span class="${o.d > 0 ? 'up' : 'dn'}">${esc(o.name)}</span></td><td class="num">${o.n}</td><td class="num">${(o.ok / o.n * 100).toFixed(0)}%</td><td class="num">${(o.bad / o.n * 100).toFixed(0)}%</td><td>${cell(o.R)}</td><td>${cell(o.Q)}</td><td>${cell(o.K)}</td><td>${avg(o.K)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h2 style="margin-top:18px">型態趨勢指標（PTI）驗證</h2>
+  <div class="note">PTI＝最近 20 根內「已確認 − 已失敗」型態的多空淨比例（−100～+100）。下表為各區間之後 ${cur.hLabel}的表現。</div>
+  <div class="tblwrap"><table><thead><tr><th>PTI 區間</th><th>次數</th><th>之後上漲機率</th><th>之後平均報酬</th></tr></thead><tbody>
+  ${g.map(([t, x]) => `<tr><td>${t}</td><td class="num">${x ? x.n : 0}</td><td class="num">${x ? x.up.toFixed(0) + '%' : '—'}</td><td class="num ${x && x.avg >= 0 ? 'up' : 'dn'}">${x ? fmtP(x.avg) : '—'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- tabs & controls ---------- */
+function showTab(k) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const imp = k === 'import', rules = k === 'rules';
+  ['chartWrap', 'panel', 'statsWrap'].forEach(id => document.getElementById(id).style.display = imp || rules ? 'none' : '');
+  document.getElementById('imp').style.display = imp ? 'block' : 'none';
+  document.getElementById('rules').style.display = rules ? 'block' : 'none';
+  if (rules) { rulesInit(); return; }
+  document.getElementById('liveBar').style.display = k === 'live' ? 'flex' : 'none';
+  if (k === 'live' && !DS.live) { liveLoad(); return; }
+  if (!imp) load(k);
+}
+document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.k); };
+document.getElementById('thr').onchange = setMarkers;
+document.getElementById('btnAll').onclick = () => { chart.timeScale().fitContent(); chart2.timeScale().fitContent(); };
+document.getElementById('btnLast').onclick = () => { const n = cur.bars.length; chart.timeScale().setVisibleLogicalRange({from: Math.max(0, n - viewN()), to: n + 4}); };
+function viewN() { return window.innerWidth < 700 ? 90 : cur.view; }
+
+/* ---------- import ---------- */
+function toSec(x) {
+  if (typeof x === 'number' || /^\d+(\.\d+)?$/.test(String(x).trim())) { const n = +x; return n > 1e11 ? Math.floor(n / 1000) : Math.floor(n); }
+  const d = Date.parse(String(x).trim().replace(/\//g, '-')); return isNaN(d) ? null : Math.floor(d / 1000);
+}
+function parseInput(text) {
+  text = text.trim(); if (!text) throw new Error('沒有內容');
+  let rows = [];
+  if (text[0] === '[' || text[0] === '{') {
+    let j = JSON.parse(text); if (!Array.isArray(j)) j = j.data || j.klines || [];
+    for (const r of j) {
+      if (Array.isArray(r)) rows.push({t: toSec(r[0]), o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5]});
+      else rows.push({t: toSec(r.t ?? r.time ?? r.openTime ?? r.date), o: +(r.o ?? r.open), h: +(r.h ?? r.high), l: +(r.l ?? r.low), c: +(r.c ?? r.close), v: +(r.v ?? r.volume ?? 0)});
+    }
+  } else {
+    for (const line of text.split(/\r?\n/)) {
+      const f = line.split(/[,\t;]/).map(s => s.trim().replace(/^"|"$/g, '')); if (f.length < 5) continue;
+      const t = toSec(f[0]); if (t == null || isNaN(+f[1])) continue;
+      rows.push({t, o: +f[1], h: +f[2], l: +f[3], c: +f[4], v: +(f[5] || 0)});
+    }
+  }
+  rows = rows.filter(r => r.t != null && [r.o, r.h, r.l, r.c].every(isFinite)).sort((a, b) => a.t - b.t);
+  rows = rows.filter((r, i) => i === 0 || r.t !== rows[i - 1].t);
+  if (rows.length < 30) throw new Error(`只讀到 ${rows.length} 根 K 線，至少需要 30 根（建議 300 根以上才能計算 MA99）`);
+  return rows;
+}
+function buildDS(rows, name) {
+  const d = rows.slice(1).map((r, i) => r.t - rows[i].t).sort((a, b) => a - b), iv = d[Math.floor(d.length / 2)];
+  const daily = iv >= 86400, H = daily ? 5 : Math.max(3, Math.min(24, Math.round(86400 / iv)));
+  const ivl = iv >= 86400 ? (iv / 86400) + ' 日' : iv >= 3600 ? (iv / 3600) + ' 小時' : (iv / 60) + ' 分';
+  const partial = rows[rows.length - 1].t + iv > Date.now() / 1000;
+  return {bars: rows, H, daily, ivl, view: 220, partialLast: partial, tfLabel: `${name || '自訂'}（${ivl}）`,
+    hLabel: daily ? '5 根（5 天）' : `${H} 根（約 ${Math.round(H * iv / 3600)} 小時）`,
+    sub: `${name || '自訂資料'} · ${rows.length} 根 · ${ivl}`,
+    note: `資料來源：使用者匯入，共 ${rows.length} 根，${fmtT(rows[0].t, daily)} 至 ${fmtT(rows[rows.length - 1].t, daily)}。`};
+}
+function addCustom(rows, name) {
+  DS.custom = buildDS(rows, name);
+  const tb = document.getElementById('tabCustom'); tb.style.display = ''; tb.textContent = name || '自訂資料';
+  showTab('custom');
+}
+document.getElementById('btnParse').onclick = () => {
+  const err = document.getElementById('impErr'); err.textContent = '';
+  try { addCustom(parseInput(document.getElementById('paste').value), document.getElementById('symName').value.trim()); } catch (e) { err.textContent = '解析失敗：' + e.message; }
+};
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const err = document.getElementById('impErr'); err.textContent = '';
+  f.text().then(t => { try { addCustom(parseInput(t), document.getElementById('symName').value.trim() || f.name.replace(/\.\w+$/, '')); } catch (x) { err.textContent = '解析失敗：' + x.message; } });
+};
+
+
+/* ---------- live data (works on GitHub Pages; blocked inside claude.ai preview) ---------- */
+const LIVE = [['https://fapi.binance.com/fapi/v1/klines', '永續合約'], ['https://api.binance.com/api/v3/klines', '現貨'], ['https://data-api.binance.vision/api/v3/klines', '現貨']];
+const OM_IV = {'15m': 'FIFTEEN_MINUTES', '1h': 'HOUR', '4h': 'FOUR_HOURS', '1d': 'DAY', '1w': 'WEEK'};
+const omGet = () => { try { return {key: localStorage.getItem('omKey') || '', ex: localStorage.getItem('omEx') || 'BINANCE_FUTURES'}; } catch (e) { return {key: '', ex: 'BINANCE_FUTURES'}; } };
+async function fetchOpenMarket(sym, iv, key, ex) {
+  const sec = IVS[iv], now = Math.floor(Date.now() / 1000);
+  let err;
+  for (const n of [1000, 500, 300]) {
+    try {
+      const from = Math.floor((now - sec * n) / sec) * sec, period = now - from + sec;
+      const url = `https://api.openmarket.xyz/v1/points?type=TRADE_SIDE_AGNOSTIC_AGG&exchange=${ex}&rawSymbol=${encodeURIComponent(sym)}&interval=${OM_IV[iv]}&from=${from}&period=${period}`;
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 10000);
+      const r = await fetch(url, {headers: {'X-OpenMarket-Key': key}, signal: ac.signal}); clearTimeout(to);
+      if (r.status === 401 || r.status === 403) throw new Error('金鑰無效或權限不足（HTTP ' + r.status + '）');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), ser = (j.series || j.data || [])[0], pts = ser ? (ser.points || []) : [];
+      const num = v => v == null ? NaN : +v, ts = x => x == null ? null : typeof x === 'object' ? +(x.s ?? x.seconds) : +x > 1e11 ? Math.floor(+x / 1000) : +x;
+      const rows = pts.map(pt => { const q = pt.Point || pt.point || pt; return {t: ts(q.timestamp ?? q.firstTimestamp ?? q.time), o: num(q.open), h: num(q.high), l: num(q.low), c: num(q.close), v: num(q.volume ?? 0)}; })
+        .filter(x => x.t && [x.o, x.h, x.l, x.c].every(isFinite)).sort((a, b) => a.t - b.t);
+      if (rows.length < 30) throw new Error(`只取得 ${rows.length} 根`);
+      return rows;
+    } catch (e) { err = e; if (/金鑰/.test(e.message)) break; }
+  }
+  throw err;
+}
+async function fetchKlines(sym, iv) {
+  let err;
+  const om = omGet();
+  if (om.key && OM_IV[iv]) {
+    try { return {src: `OpenMarket ${om.ex}`, rows: await fetchOpenMarket(sym, iv, om.key, om.ex)}; }
+    catch (e) { err = e; window.__omErr = e.message; }
+  }
+  for (const [u, src] of LIVE) {
+    try {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(`${u}?symbol=${encodeURIComponent(sym)}&interval=${iv}&limit=1000`, {signal: ac.signal}); clearTimeout(to);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(); if (!Array.isArray(j) || j.length < 30) throw new Error('資料不足');
+      return {src, rows: j.map(k => ({t: Math.floor(k[0] / 1000), o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5]}))};
+    } catch (e) { err = e; }
+  }
+  throw err;
+}
+const lvMsg = t => document.getElementById('lvMsg').textContent = t;
+let liveBusy = false;
+async function liveLoad(keep, silent) {
+  if (liveBusy) return false; liveBusy = true;
+  const sym = document.getElementById('lvSym').value.trim().toUpperCase() || 'BTCUSDT', iv = document.getElementById('lvIv').value;
+  if (!silent) lvMsg('載入中…');
+  try {
+    const {rows, src} = await fetchKlines(sym, iv);
+    const same = DS.live && DS.live.key === sym + iv;
+    const ds = buildDS(rows, `${sym} ${iv}`); ds.key = sym + iv;
+    const now = new Date().toLocaleTimeString('zh-TW', {hour12: false});
+    ds.sub = `${sym} · ${src} · ${ds.ivl} · 即時（${now} 更新）`;
+    ds.note = `資料來源：${src.startsWith('OpenMarket') ? src + '（api.openmarket.xyz）' : 'Binance ' + src + ' API'} 即時抓取，共 ${rows.length} 根，最後更新 ${now}。最後一根為尚未收盤的即時 K 線。`;
+    DS.live = ds; lvMsg(`已更新 ${now}`);
+    if (curKey === 'live' || !silent) { if (curKey !== 'live') showTab('live'); else load('live', keep && same); }
+    return true;
+  } catch (e) {
+    lvMsg(silent ? '' : '無法連線 Binance：此頁面若在 claude.ai 預覽中開啟會被擋，請改用 GitHub Pages 網址，或用「＋匯入資料」。');
+    if (!silent && curKey == null) showTab('h4');
+    return false;
+  } finally { liveBusy = false; }
+}
+document.getElementById('lvGo').onclick = () => { DS.live = null; liveLoad(false); };
+document.getElementById('lvSym').onkeydown = e => { if (e.key === 'Enter') { DS.live = null; liveLoad(false); } };
+document.getElementById('lvIv').onchange = () => { DS.live = null; liveLoad(false); };
+setInterval(() => { if (curKey === 'live' && document.getElementById('lvAuto').checked && !document.hidden) liveLoad(true, true); }, 60000);
+
+/* ---------- 分析按鈕：取最新報價 → 重算 → 產生報告 ---------- */
+const SRC = {h4: ['BTCUSDT', '4h'], d1: ['BTCUSDT', '1d'], soxl: ['SOXLUSDT', '4h']};
+const IVS = {'15m': 900, '1h': 3600, '4h': 14400, '1d': 86400, '1w': 604800};
+function dsSymbol(key) {
+  if (key === 'live') return [document.getElementById('lvSym').value.trim().toUpperCase() || 'BTCUSDT', document.getElementById('lvIv').value];
+  return SRC[key] || null;
+}
+function applyManual(ds, price) {
+  const bars = ds.bars, last = bars[bars.length - 1], iv = bars[bars.length - 1].t - bars[bars.length - 2].t;
+  const now = Math.floor(Date.now() / 1000);
+  if (now >= last.t + iv) {   // 最後一根已收盤 → 新增一根「目前這一根」
+    const t = last.t + Math.floor((now - last.t) / iv) * iv;
+    bars.push({t, o: last.c, h: Math.max(last.c, price), l: Math.min(last.c, price), c: price, v: null, manual: true});
+  } else {                     // 仍在同一根 → 更新收盤與高低
+    last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price); last.manual = true;
+  }
+}
+async function runAnalysis() {
+  const btn = document.getElementById('btnAna'); btn.disabled = true; btn.textContent = '分析中…';
+  const key = curKey, ds = DS[key], qp = parseFloat(document.getElementById('qPrice').value.replace(/,/g, ''));
+  let src = '', ok = false;
+  const sym = dsSymbol(key);
+  if (sym) {
+    try {
+      const {rows, src: s} = await fetchKlines(sym[0], sym[1]);
+      const fresh = buildDS(rows, `${sym[0]} ${sym[1]}`);
+      Object.assign(ds, {bars: rows, partialLast: true, sub: `${sym[0]} · ${s} · ${fresh.ivl} · 即時（${new Date().toLocaleTimeString('zh-TW', {hour12: false})} 更新）`,
+        note: s.startsWith('OpenMarket') ? `資料來源：${s}（api.openmarket.xyz）即時抓取，共 ${rows.length} 根。` : `資料來源：Binance ${s} API 即時抓取，共 ${rows.length} 根（TradingView 的 BINANCE:${sym[0]}${s === '永續合約' ? '.P' : ''} 使用同一份交易所數據）。`});
+      src = s.startsWith('OpenMarket') ? `${s} 即時數據（api.openmarket.xyz）` : `Binance ${s} 即時數據（與 TradingView BINANCE:${sym[0]}${s === '永續合約' ? '.P' : ''} 同源）`; ok = true;
+    } catch (e) { /* 無法連線，改用手動價格 */ }
+  }
+  if (!ok && isFinite(qp) && qp > 0) {
+    applyManual(ds, qp); ds.partialLast = true;
+    src = `手動輸入的最新價 ${fmt(qp)}（成交量未知，最後一根不計量能訊號）`; ok = true;
+  }
+  if (!ok) src = '截圖還原數據（未取得最新報價：此環境無法連線 Binance，可在「最新價」欄填入 TradingView 報價後再按「分析」）';
+  load(key, true);
+  showReport(src);
+  btn.disabled = false; btn.textContent = '分析';
+}
+function statsList() {
+  const M = new Map();
+  for (const r of an.rows) for (const x of r.S) {
+    if (x.d === 0 || x.cat === '趨勢' || r.fwd == null) continue;
+    if (!M.has(x.name)) M.set(x.name, {name: x.name, d: x.d, n: 0, win: 0, sum: 0});
+    const o = M.get(x.name); o.n++; o.sum += r.fwd; if ((r.fwd > 0) === (x.d > 0)) o.win++;
+  }
+  return [...M.values()].filter(o => o.n >= 15).map(o => ({...o, wr: o.win / o.n * 100, avg: o.sum / o.n}));
+}
+function showReport(src) {
+  const rows = an.rows, N = rows.length, r = rows[N - 1], b = r.b, daily = cur.daily;
+  const per = Math.max(1, Math.round(86400 / Math.max(60, b.t - rows[N - 2].b.t)));
+  const ref = rows[Math.max(0, N - 1 - per)].b.c, chg24 = (b.c / ref - 1) * 100;
+  const look = rows.slice(Math.max(0, N - 61), N), swingHi = Math.max(...look.map(x => x.b.h)), swingLo = Math.min(...look.map(x => x.b.l));
+  const closed = rows.slice(Math.max(0, N - 7), N - 1).filter(x => x.vr != null);
+  const avgVr = closed.length ? closed.reduce((s, x) => s + x.vr, 0) / closed.length : null;
+  const recent20 = rows.slice(Math.max(0, N - 21), N - 1).filter(x => x.vr != null);
+  const maxV = recent20.length ? recent20.reduce((a, x) => x.vr > a.vr ? x : a) : null;
+  const recentScore = rows.slice(Math.max(0, N - 6)).reduce((s, x) => s + x.score, 0);
+  const volWord = avgVr == null ? '量能資料不足' : avgVr < 0.6 ? `量極縮（近 6 根平均 ${avgVr.toFixed(2)}x）` : avgVr < 0.9 ? `量縮（近 6 根平均 ${avgVr.toFixed(2)}x）` : avgVr < 1.5 ? `量平（近 6 根平均 ${avgVr.toFixed(2)}x）` : `放量（近 6 根平均 ${avgVr.toFixed(2)}x）`;
+  const rising = b.c > rows[Math.max(0, N - 7)].b.c;
+  // 結論
+  let headline;
+  if (r.trend === '空頭排列') headline = rising ? (avgVr != null && avgVr < 0.9 ? '空頭趨勢中的量縮反彈，尚未反轉，不追多。' : '空頭趨勢中的帶量反彈，留意能否站上 MA25。') : '空頭趨勢延續，反彈遇壓偏空操作。';
+  else if (r.trend === '多頭排列') headline = rising ? '多頭趨勢延續，拉回找買點。' : (avgVr != null && avgVr >= 1.5 ? '多頭趨勢中的帶量回檔，留意 MA25 支撐。' : '多頭趨勢中的量縮回檔，屬健康整理。');
+  else headline = '均線糾結，方向未明，等待帶量突破或跌破。';
+  // 價位
+  const lv = [['MA99', r.ma99], ['MA25', r.ma25], ['MA7', r.ma7], ['前 20 根高點', r.hi20], ['前 20 根低點', r.lo20], ['近 60 根高點', swingHi], ['近 60 根低點', swingLo]]
+    .filter(x => x[1] != null && isFinite(x[1])).sort((a, c) => c[1] - a[1]);
+  const above = lv.filter(x => x[1] > b.c).sort((a, c) => a[1] - c[1]), below = lv.filter(x => x[1] <= b.c).sort((a, c) => c[1] - a[1]);
+  const R1 = above[0], R2 = above[1] || above[0], S1 = below[0], S2 = below[1] || below[0];
+  const scen = [];
+  const longRow = R1 && S1 ? `<tr><td>等量確認做多</td><td>收盤站上 <b>${fmt(R1[1])}</b>（${R1[0]}），量比 ≥ 1.5x</td><td>分批做多，停損 ${fmt(S1[1])}（${S1[0]}）下方${R2 && R2 !== R1 ? `，目標 ${fmt(R2[1])}（${R2[0]}）` : ''}</td></tr>` : '';
+  const shortRow = R1 ? `<tr><td>反彈遇壓做空</td><td>價格到 <b>${fmt((R2 || R1)[1])}</b> 附近量縮或長上影</td><td>順勢分批空，停損 ${fmt((R2 || R1)[1] * 1.03)} 上方（壓力上方 3%）</td></tr>` : '';
+  const waitRow = S1 ? `<tr><td>跌破觀望</td><td>帶量跌破 <b>${fmt(S1[1])}</b>（${S1[0]}）</td><td>不接刀，觀察 ${S2 ? fmt(S2[1]) + '（' + S2[0] + '）' : '前低'} 是否守住</td></tr>` : '';
+  if (r.trend === '多頭排列') scen.push(longRow, waitRow, shortRow); else scen.push(longRow, shortRow, waitRow);
+  // 回測
+  const st = statsList(), best = [...st].sort((a, c) => c.wr - a.wr).slice(0, 3), worst = [...st].sort((a, c) => a.wr - c.wr).slice(0, 3);
+  const stRow = o => `<tr><td>${esc(o.name)}</td><td class="${o.d > 0 ? 'up' : 'dn'}">${o.d > 0 ? '看多' : '看空'}</td><td class="num">${o.n}</td><td class="num ${o.wr >= 55 ? 'up' : o.wr < 45 ? 'dn' : ''}">${o.wr.toFixed(0)}%</td><td class="num ${o.avg >= 0 ? 'up' : 'dn'}">${fmtP(o.avg)}</td></tr>`;
+  const recent = rows.slice(Math.max(0, N - 8)).reverse();
+  const [vt, vc] = verdictOf(r.score);
+  const symName = cur.tfLabel;
+  document.getElementById('rptBox').innerHTML = `
+    <div class="bar"><button id="rptCopy">複製報告文字</button><button id="rptClose">關閉</button></div>
+    <h2>${esc(symName)} 量價分析報告</h2>
+    <div class="note">產生時間 ${new Date().toLocaleString('zh-TW', {hour12: false})}　·　資料：${esc(src)}</div>
+    <h3>結論</h3>
+    <div class="concl"><b>${headline}</b><br>最新一根綜合訊號 <span class="badge ${vc}">${vt} ${r.score >= 0 ? '+' : ''}${r.score.toFixed(1)}</span>，均線${r.trend}，${volWord}；近 6 根訊號合計 ${recentScore >= 0 ? '+' : ''}${recentScore.toFixed(1)}。<br>${esc(advice(r))}</div>
+    <h3>最新報價</h3>
+    <table><tbody>
+      <tr><td>最新價</td><td class="num">${fmt(b.c)}</td><td>${daily ? '前一日' : '24 小時'}漲跌</td><td class="num ${chg24 >= 0 ? 'up' : 'dn'}">${fmtP(chg24)}</td></tr>
+      <tr><td>近 60 根高點</td><td class="num">${fmt(swingHi)}（距 ${fmtP((swingHi / b.c - 1) * 100)}）</td><td>近 60 根低點</td><td class="num">${fmt(swingLo)}（距 ${fmtP((swingLo / b.c - 1) * 100)}）</td></tr>
+      <tr><td>MA7 / MA25 / MA99</td><td class="num">${fmt(r.ma7)} / ${fmt(r.ma25)} / ${fmt(r.ma99)}</td><td>RSI14</td><td class="num">${r.rsi == null ? '—' : r.rsi.toFixed(1)}</td></tr>
+      <tr><td>量能</td><td colspan="3">${volWord}${maxV ? `；近 20 根最大量 ${maxV.vr.toFixed(2)}x（${fmtT(maxV.b.t, daily)}，${maxV.b.c >= maxV.b.o ? '收紅' : '收黑'}）` : ''}</td></tr>
+    </tbody></table>
+    <h3>影片型態與趨勢指標</h3>
+    <table><tbody>
+      <tr><td>型態趨勢指標 PTI</td><td class="num">${r.pti == null ? '—' : (r.pti >= 0 ? '+' : '') + r.pti.toFixed(0)}</td><td colspan="2">${ptiState(r.pti)[0]}（≥ +40 多方主導、≤ −40 空方主導）</td></tr>
+      ${an.pats.filter(pt => pt.i >= N - 4 && (pt.status === '等待確認' || pt.at == null || pt.at >= N - 1)).map(pt => `<tr><td>${fmtT(pt.t, daily)}</td><td class="${pt.d > 0 ? 'up' : 'dn'}">#${pt.no} ${esc(pt.name)}</td><td>觸發 ${fmt(pt.trig)}／停損 ${fmt(pt.stop)}</td><td>${pt.at == null || pt.at >= N - 1 && pt.status === '等待確認' ? '等待確認' : esc(pt.status)}；共振 ${pt.conf.length} 項</td></tr>`).join('') || '<tr><td colspan="4" class="mu">近 4 根沒有待確認的影片型態</td></tr>'}
+    </tbody></table>
+    <h3>近期 K 線訊號（新到舊）</h3>
+    <table><thead><tr><th>時間</th><th>收盤</th><th>量比</th><th>分數</th><th>主要訊號</th></tr></thead><tbody>
+    ${recent.map(x => `<tr><td class="num">${fmtT(x.b.t, daily)}</td><td class="num">${fmt(x.b.c)}</td><td class="num">${x.vr == null ? '—' : x.vr.toFixed(2) + 'x'}</td><td class="num ${x.score >= 2 ? 'up' : x.score <= -2 ? 'dn' : ''}">${x.score >= 0 ? '+' : ''}${x.score.toFixed(1)}</td><td>${esc(x.S.filter(s => s.d !== 0 && s.cat !== '趨勢').sort((a, c) => c.w - a.w).slice(0, 3).map(s => s.name).join('、') || '—')}</td></tr>`).join('')}
+    </tbody></table>
+    <h3>關鍵價位</h3>
+    <table><tbody>${lv.map(x => `<tr><td>${x[1] > b.c ? '<span class="dn">壓力</span>' : '<span class="up">支撐</span>'}</td><td>${x[0]}</td><td class="num">${fmt(x[1])}</td><td class="num mu">${fmtP((x[1] / b.c - 1) * 100)}</td></tr>`).join('')}</tbody></table>
+    <h3>操作情境（依優先順序）</h3>
+    <table><thead><tr><th>情境</th><th>觸發條件</th><th>做法</th></tr></thead><tbody>${scen.join('')}</tbody></table>
+    <h3>回測重點（${cur.hLabel}後，樣本 ≥ 15 次）</h3>
+    <table><thead><tr><th>勝率最高</th><th>方向</th><th>次數</th><th>勝率</th><th>平均報酬</th></tr></thead><tbody>${best.map(stRow).join('')}</tbody></table>
+    <table style="margin-top:8px"><thead><tr><th>勝率最低</th><th>方向</th><th>次數</th><th>勝率</th><th>平均報酬</th></tr></thead><tbody>${worst.map(stRow).join('')}</tbody></table>
+    <p class="note" style="margin-top:16px">由量價訊號引擎自動產生，僅供技術分析參考，不構成投資建議。槓桿商品請依停損距離反推倉位。</p>`;
+  const box = document.getElementById('rpt'); box.style.display = 'flex'; box.scrollTop = 0;
+  document.getElementById('rptClose').onclick = () => box.style.display = 'none';
+  document.getElementById('rptCopy').onclick = () => {
+    const t = document.getElementById('rptBox').innerText.replace(/^複製報告文字\s*關閉\s*/, '');
+    navigator.clipboard.writeText(t).then(() => document.getElementById('rptCopy').textContent = '已複製 ✓').catch(() => document.getElementById('rptCopy').textContent = '無法複製，請手動選取');
+  };
+}
+document.getElementById('btnAna').onclick = runAnalysis;
+document.getElementById('qPrice').onkeydown = e => { if (e.key === 'Enter') runAnalysis(); };
+document.getElementById('rpt').onclick = e => { if (e.target.id === 'rpt') e.target.style.display = 'none'; };
+window.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('rpt').style.display = 'none'; });
+
+(() => {
+  const om = omGet(); document.getElementById('omKey').value = om.key; document.getElementById('omEx').value = om.ex;
+  const msg = t => document.getElementById('omMsg').textContent = t;
+  if (om.key) msg('已設定 OpenMarket 金鑰（' + om.ex + '），即時行情與分析會優先使用 OpenMarket。');
+  document.getElementById('omSave').onclick = async () => {
+    const key = document.getElementById('omKey').value.trim(), ex = document.getElementById('omEx').value;
+    try { localStorage.setItem('omKey', key); localStorage.setItem('omEx', ex); } catch (e) { msg('這個瀏覽器無法儲存金鑰（本次有效）。'); }
+    if (!key) { msg('請先填入金鑰。'); return; }
+    msg('測試中：抓取 BTCUSDT 4 小時…');
+    try { const rows = await fetchOpenMarket('BTCUSDT', '4h', key, ex); msg(`連線成功：取得 ${rows.length} 根，最新 ${fmtT(rows[rows.length - 1].t)} 收盤 ${rows[rows.length - 1].c}。到「即時行情」輸入商品即可使用。`); }
+    catch (e) { msg('連線失敗：' + e.message + '。若在 claude.ai 預覽中開啟，外部連線一律被擋，請改用 GitHub Pages 網址；若是 CORS 錯誤，代表 OpenMarket 不允許網頁直接呼叫。'); }
+  };
+  document.getElementById('omClear').onclick = () => { try { localStorage.removeItem('omKey'); } catch (e) {} document.getElementById('omKey').value = ''; msg('已清除金鑰。'); };
+})();
+
+/* ---------- 交易紀律模板 ·《老惡魔談合約》 ---------- */
+const RK = 'laoemoRules', JK = 'laoemoJournal';
+const store = {get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }};
+const RULE = {parts: [5, 10], withdrawX: 3, shortTp: [2, 6], shortLev: [10, 30], midLev: [5, 10], redLine: 35, highAmp: 10, highAmpLev: [5, 10],
+  midTarget: {BTC: 4000, ETH: 150}, rollMax: 0.5, takerFee: 0.0005, makerFee: 0.0002};
+let R = null, rulesReady = false;
+const $ = id => document.getElementById(id), num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : null; };
+const money = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' U';
+const coinOf = sym => /^BTC/.test(sym) ? 'BTC' : /^ETH/.test(sym) ? 'ETH' : null;
+
+function resampleDaily(b4) {
+  const out = []; for (const b of b4) { const day = Math.floor(b.t / 86400) * 86400, last = out[out.length - 1];
+    if (last && last.t === day) { last.h = Math.max(last.h, b.h); last.l = Math.min(last.l, b.l); last.c = b.c; last.v += b.v || 0; }
+    else out.push({t: day, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v || 0}); }
+  return out;
+}
+// 只看 K 線（日線＋4H）判斷中線方向
+function readMarket(sym) {
+  let b4 = null, d = null, src = '';
+  if (DS.live && DS.live.key === sym + '4h') { b4 = DS.live.bars; d = resampleDaily(b4); src = '即時數據'; }
+  else if (DS.custom && /4 小時/.test(DS.custom.ivl || '') && (DS.custom.tfLabel || '').toUpperCase().includes(sym)) { b4 = DS.custom.bars; d = resampleDaily(b4); src = '匯入數據'; }
+  else if (sym === 'BTCUSDT' && DS.h4) { b4 = DS.h4.bars; d = DS.d1 ? DS.d1.bars : resampleDaily(b4); src = '截圖還原數據'; }
+  else if (sym === 'SOXLUSDT' && DS.soxl) { b4 = DS.soxl.bars; d = resampleDaily(b4); src = '截圖還原數據'; }
+  if (!b4 || b4.length < 30) return null;
+  const C4 = b4.map(x => x.c), m7 = sma(C4, 7), m25 = sma(C4, 25), n = b4.length - 1;
+  const CD = d.map(x => x.c), dm25 = sma(CD, 25), k = d.length - 1;
+  const last = b4[n];
+  const d4 = m25[n] == null ? 0 : last.c > m25[n] && m7[n] > m25[n] ? 1 : last.c < m25[n] && m7[n] < m25[n] ? -1 : 0;
+  const dD = dm25[k] == null || dm25[k - 5] == null ? 0 : d[k].c > dm25[k] && dm25[k] > dm25[k - 5] ? 1 : d[k].c < dm25[k] && dm25[k] < dm25[k - 5] ? -1 : 0;
+  const amp = Math.max(...d.slice(-3).map(x => (x.h - x.l) / x.o * 100));
+  const lo20 = Math.min(...b4.slice(-21, -1).map(x => x.l)), hi20 = Math.max(...b4.slice(-21, -1).map(x => x.h));
+  const V = b4.map(x => x.v || 0), vma = sma(V, 20), pv = b4[n - 1], vr = vma[n - 2] ? (pv.v || 0) / vma[n - 2] : null;
+  return {src, price: last.c, t: last.t, d4, dD, mid: d4 === dD ? d4 : 0, amp, lo20, hi20, lastVr: vr, lastDir: Math.sign(pv.c - pv.o)};
+}
+const dirTxt = d => d > 0 ? '<span class="up">偏多</span>' : d < 0 ? '<span class="dn">偏空</span>' : '<span class="mu">中性</span>';
+
+function rulesInit() {
+  if (!rulesReady) {
+    rulesReady = true;
+    R = Object.assign({total: 100000, parts: 5, sym: 'BTCUSDT', type: 'mid', dir: 1, shortStop: 3, kThr: 100, kMid: '1', kDir: 1, hold: {}}, store.get(RK, {}));
+    $('rTotal').value = R.total; $('rParts').value = R.parts; $('rSym').value = R.sym; $('rShortStop').value = R.shortStop; $('kThr').value = R.kThr; $('kMid').value = R.kMid;
+    ['rEntry', 'rLev', 'rStop', 'rTp', 'rAmp', 'kEntry', 'kMargin', 'kLev', 'kNow', 'wEq'].forEach(id => { if (R[id] != null) $(id).value = R[id]; });
+    const seg = (id, key) => $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; R[key] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; rulesRender(); };
+    seg('rType', 'type'); seg('rDir', 'dir'); seg('kDir', 'kDir');
+    $('rules').addEventListener('input', rulesRender);
+    $('rFill').onclick = () => rulesFill(true);
+    $('rCopy').onclick = () => navigator.clipboard.writeText(planText()).then(() => $('rMsg').textContent = '已複製').catch(() => $('rMsg').textContent = '無法複製');
+    $('rLog').onclick = logTrade;
+    $('jDep').onclick = () => logCash('充值'); $('jWd').onclick = () => logCash('提現');
+    $('jCsv').onclick = () => navigator.clipboard.writeText(journalCSV()).then(() => $('jMsg').textContent = '已複製 CSV').catch(() => $('jMsg').textContent = '無法複製');
+    $('jClear').onclick = () => { if ($('jClear').dataset.arm) { store.set(JK, []); delete $('jClear').dataset.arm; $('jClear').textContent = '清空日誌'; renderJournal(); } else { $('jClear').dataset.arm = 1; $('jClear').textContent = '再按一次確認清空'; } };
+    if (!R.rEntry) rulesFill(false);
+  }
+  rulesRender();
+}
+function rulesFill(force) {
+  const sym = ($('rSym').value || 'BTCUSDT').trim().toUpperCase(), m = readMarket(sym);
+  if (!m) { $('rMsg').textContent = '找不到這個商品的 4 小時數據：請先在「即時行情」載入 4h，或手動填寫。'; return; }
+  const dir = R.type === 'mid' && m.mid ? m.mid : R.dir;
+  if (R.type === 'mid' && m.mid) R.dir = m.mid;
+  $('rEntry').value = +m.price.toPrecision(6); $('rAmp').value = m.amp.toFixed(1);
+  const hv = m.amp > RULE.highAmp;
+  if (R.type === 'short') {
+    const sp = (num('rShortStop') || 3) / 100;
+    $('rStop').value = +(m.price * (1 - dir * sp)).toPrecision(6);
+    $('rTp').value = +(m.price * (1 + dir * 0.04)).toPrecision(6);
+    $('rLev').value = hv ? 5 : 10;
+  } else {
+    const stop = dir > 0 ? m.lo20 : m.hi20, dist = Math.abs(m.price - stop) / m.price;
+    $('rStop').value = +stop.toPrecision(6);
+    const cap = hv ? RULE.highAmpLev[1] : RULE.midLev[1], lev = Math.max(1, Math.min(cap, Math.floor(0.9 / dist)));
+    $('rLev').value = lev;
+    $('rTp').value = +(m.price * (1 + dir / lev)).toPrecision(6);   // 收益 100%：價格走 1/槓桿
+  }
+  $('rMsg').textContent = `已帶入（${m.src}，${fmtT(m.t)}）`;
+  rulesRender();
+}
+function evalPlan() {
+  const T = num('rTotal'), n = +$('rParts').value, part = T ? T / n : null;
+  const sym = ($('rSym').value || '').trim().toUpperCase(), m = readMarket(sym);
+  const E = num('rEntry'), L = num('rLev'), S = num('rStop'), TP = num('rTp'), amp = num('rAmp'), ss = num('rShortStop') || 3, d = R.dir, type = R.type;
+  const C = []; const add = (ok, t, why, hard = true) => C.push({ok, t, why, hard});
+  add(!!part && n >= RULE.parts[0] && n <= RULE.parts[1], '分倉', part ? `總本金 ${money(T)} 分 ${n} 份，這筆只動用 1 份 = ${money(part)}` : '請先填總本金');
+  if (type === 'mid') {
+    if (!m) add(false, '日線＋4H 定方向', '找不到這個商品的 4 小時數據，無法確認方向（請先載入即時 4h 數據）');
+    else add(m.mid !== 0 && m.mid === d, '日線＋4H 定方向', `日線${dirTxt(m.dD)}、4H${dirTxt(m.d4)} → ${m.mid ? '中線' + dirTxt(m.mid) : '兩者不同向，中線不開'}；你選擇${d > 0 ? '做多' : '做空'}`);
+  } else if (m) {
+    add(m.d4 === 0 || m.d4 === d, '短線順勢', `4H ${dirTxt(m.d4)}；${m.d4 && m.d4 !== d ? '逆勢「高空低多」，影片指作者經驗勝率較低' : '順勢'}${m.lastVr != null ? `；上一根 4H 量比 ${m.lastVr.toFixed(2)}x${m.lastVr >= 1.5 && m.lastDir === d ? '，放量延續可順勢追單' : ''}` : ''}`, false);
+  }
+  const stopOk = E && S && (d > 0 ? S < E : S > E), sd = stopOk ? Math.abs(E - S) / E * 100 : null;
+  add(stopOk, '開倉前先定止損', stopOk ? `止損 ${fmt(S, dp(E))}，距進場 ${sd.toFixed(2)}%${type === 'mid' ? '（中線以前高／前低為止損）' : ''}` : '止損價未填或方向錯誤');
+  if (type === 'short' && sd != null) add(sd <= ss + 0.01, '短線小止損', `止損距離 ${sd.toFixed(2)}%，上限 ${ss}%`);
+  const tpOk = E && TP && (d > 0 ? TP > E : TP < E), td = tpOk ? Math.abs(TP - E) / E * 100 : null;
+  if (type === 'short') add(tpOk && td >= RULE.shortTp[0] - 1e-9 && td <= RULE.shortTp[1] + 1e-9, '短線目標 2%–6%', tpOk ? `止盈距離 ${td.toFixed(2)}%；到價就走，止盈不立刻反手` : '止盈價未填或方向錯誤');
+  else { const ret = tpOk && L ? td * L : null;
+    add(tpOk && ret != null && ret >= 100 - 0.5, '中線目標：收益 100%+', tpOk ? `止盈距離 ${td.toFixed(2)}% × ${L || '?'} 倍 ＝ 這一份收益 ${ret != null ? ret.toFixed(0) + '%' : '—'}（影片中線目標收益 100% 以上；${L ? `${L} 倍需價格走 ${(100 / L).toFixed(2)}%` : '先填槓桿'}）` : '止盈價未填或方向錯誤'); }
+  const hv = amp != null && amp > RULE.highAmp, range = type === 'short' ? RULE.shortLev : RULE.midLev;
+  let levWhy = '', levOk = !!L;
+  if (L) {
+    const cap = Math.min(RULE.redLine, hv ? RULE.highAmpLev[1] : range[1]);
+    levOk = L <= cap; levWhy = `${L} 倍；${type === 'short' ? '短線作者自述 10–30 倍' : '中線 5–10 倍'}，紅線 35 倍${hv ? `；近日振幅 ${amp.toFixed(1)}% > 10%，上限降為 10 倍（建議 5–10 倍）` : ''}`;
+    if (L > RULE.redLine) levWhy += '，已超過 35 倍紅線';
+  }
+  add(levOk, '槓桿', L ? levWhy : '請填槓桿');
+  if (L && sd != null) add(sd < 100 / L * 0.9, '槓桿由容錯反推', `${L} 倍容錯約 ${(100 / L).toFixed(1)}%，止損距離 ${sd.toFixed(2)}%${sd < 100 / L * 0.9 ? '，止損會比爆倉先觸發' : '，價格還沒到止損就可能爆倉，請降槓桿'}`);
+  if (L && sd != null) { const lossPct = sd * L; add(lossPct <= 80, '單筆最大虧損', `觸發止損約虧這一份的 ${lossPct.toFixed(0)}%${type === 'mid' ? '；影片作者表示中線要能接受一單虧約 80%' : ''}${lossPct > 80 ? '，已超過 80%，建議降槓桿' : ''}`, false); }
+  const pass = C.filter(c => c.hard).every(c => c.ok);
+  const notional = part && L ? part * L : null;
+  const M = notional && E ? {part, notional, qty: notional / E, loss: sd != null ? notional * sd / 100 : null, prof: td != null ? notional * td / 100 : null,
+    taker: notional * RULE.takerFee * 2, maker: notional * RULE.makerFee * 2, outside: T - part} : null;
+  return {C, pass, M, sym, type, d, E, L, S, TP, sd, td, part, n, T};
+}
+function rulesRender() {
+  if (!R) return;
+  R.total = num('rTotal'); R.parts = +$('rParts').value; R.sym = $('rSym').value.trim().toUpperCase(); R.shortStop = num('rShortStop') || 3; R.kThr = num('kThr') ?? 100; R.kMid = $('kMid').value;
+  ['rEntry', 'rLev', 'rStop', 'rTp', 'rAmp', 'kEntry', 'kMargin', 'kLev', 'kNow', 'wEq'].forEach(id => R[id] = num(id));
+  [['rType', R.type], ['rDir', R.dir], ['kDir', R.kDir]].forEach(([id, v]) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v == v)));
+  const T = R.total, n = R.parts, part = T ? T / n : null;
+  $('rSplit').innerHTML = part ? `<span>每份（單次充值）</span><span class="num">${money(part)}</span><span>場外保留</span><span class="num">${money(T - part)}</span><span>提現門檻（3 倍）</span><span class="num">${money(part * 3)}</span><span>浮虧時</span><span class="dn">不加保證金，最多只死這一份</span>` : '<span class="mu">請填總本金</span><span></span>';
+  const m = readMarket(R.sym);
+  $('rAuto').innerHTML = m ? `自動判讀（${m.src}，${fmtT(m.t)}）：日線${dirTxt(m.dD)}、4H${dirTxt(m.d4)} → 中線${m.mid ? dirTxt(m.mid) : '<span class="mu">不同向，觀望</span>'}` : '找不到此商品的 4 小時數據；可到「即時行情」載入 4h 後再回來，或手動填寫。';
+  $('rDataInfo').textContent = m ? `參考數據：${R.sym} ${m.src}，最後一根 ${fmtT(m.t)}` : '';
+  const P = evalPlan();
+  $('rChecks').innerHTML = P.C.map(c => `<div class="chk"><div class="${c.ok ? 'up' : c.hard ? 'dn' : 'mu'}">${c.ok ? '✓' : c.hard ? '✗' : '!'}</div><div><b>${c.t}</b>　<span style="color:#B7BDC6">${c.why}</span></div></div>`).join('');
+  const fails = P.C.filter(c => c.hard && !c.ok).map(c => c.t);
+  $('rVerdict').innerHTML = `<div class="verdict ${P.pass ? 'ok' : 'no'}">${P.pass ? '✓ 四題都答得出來：可以依計畫開倉' : '✗ 不開：' + fails.join('、') + ' 未通過'}</div>`;
+  const M = P.M;
+  $('rMoney').innerHTML = M ? `<span>保證金（1 份）</span><span class="num">${money(M.part)}</span><span>名目倉位（×${P.L}）</span><span class="num">${money(M.notional)}</span><span>數量</span><span class="num">${M.qty.toPrecision(5)} ${(P.sym || '').replace(/USDT$/, '')}</span>
+    <span>觸發止損虧損</span><span class="num dn">${money(M.loss)}${M.loss != null ? `（份額 ${(M.loss / M.part * 100).toFixed(0)}%）` : ''}</span><span>到止盈獲利</span><span class="num up">${money(M.prof)}${M.prof != null ? `（份額 ${(M.prof / M.part * 100).toFixed(0)}%）` : ''}</span>
+    <span>手續費來回：吃單／掛單</span><span class="num">${money(M.taker)}／${money(M.maker)}</span><span>場外保留不動</span><span class="num">${money(M.outside)}</span>` : '';
+  renderHold(); renderRoll(); renderWithdraw(); renderJournal();
+  store.set(RK, R);
+}
+const HOLD = ['開倉後立刻掛好止損單（掛止損後不熬夜盯盤）', '不改止損價：到止損就認，當斷不斷是禁忌', '大幅浮虧不加保證金、不補倉', '到止盈價就走，不貪戀；止盈後不立刻反手', '用掛單（限價）進出，降低手續費磨損', '只在中線、浮盈巨大、單邊行情才考慮滾倉（見④）', '獲利達 3 倍以上先提現（見⑤），少看帳戶'];
+function renderHold() {
+  $('rHold').innerHTML = HOLD.map((t, i) => `<label class="chk" style="cursor:pointer"><input type="checkbox" data-h="${i}" ${R.hold[i] ? 'checked' : ''}><div>${t}</div></label>`).join('') +
+    `<div style="margin-top:8px"><button class="mini" id="rHoldReset">新的一筆，重設勾選</button></div>`;
+  $('rHold').querySelectorAll('input').forEach(x => x.onchange = () => { R.hold[x.dataset.h] = x.checked; store.set(RK, R); });
+  $('rHoldReset').onclick = () => { R.hold = {}; rulesRender(); };
+}
+function renderRoll() {
+  const P1 = R.kEntry, M = R.kMargin ?? (R.total ? R.total / R.parts : null), L = R.kLev, Pn = R.kNow, d = R.kDir;
+  if (!(P1 && M && L && Pn)) { $('kOut').innerHTML = '<div class="note">填入原倉進場價、保證金、槓桿與目前價格。</div>'; return; }
+  const q1 = M * L / P1, pnl = d * (Pn - P1) * q1, pnlPct = pnl / M * 100, add = M * RULE.rollMax, q2 = add * L / Pn;
+  const avg = (q1 * P1 + q2 * Pn) / (q1 + q2), notional = (q1 + q2) * Pn, equity = M + pnl + add, levAfter = notional / equity, tol = equity / notional * 100;
+  const big = pnlPct >= (R.kThr ?? 100), mid = R.kMid === '1', m = readMarket(R.sym), oneWay = m ? m.mid === d : null;
+  const G = [[mid, '單型為中線', mid ? '是' : '短線不滾倉'], [big, '浮盈巨大', `目前浮盈 ${money(pnl)}（保證金 ${pnlPct.toFixed(0)}%），門檻 ${R.kThr}%`],
+    [oneWay !== false, '單邊行情', oneWay == null ? '無數據，請自行確認日線與 4H 同向' : oneWay ? '日線與 4H 仍同向' : '日線與 4H 已不同向'], [levAfter <= L + 1e-9, '滾後槓桿不超過開倉', `滾後實際槓桿 ${levAfter.toFixed(2)} 倍 ≤ ${L} 倍`]];
+  const ok = G.every(g => g[0]);
+  $('kOut').innerHTML = G.map(g => `<div class="chk"><div class="${g[0] ? 'up' : 'dn'}">${g[0] ? '✓' : '✗'}</div><div><b>${g[1]}</b>　<span style="color:#B7BDC6">${g[2]}</span></div></div>`).join('') +
+    `<div class="verdict ${ok ? 'ok' : 'no'}">${ok ? '✓ 符合滾倉條件' : '✗ 不滾倉'}</div>
+    <div class="kv" style="margin-top:10px"><span>加倉上限（原倉 50%）</span><span class="num">${money(add)} 保證金</span><span>加倉後均價</span><span class="num">${fmt(avg, dp(P1))}</span><span>滾後總名目倉位</span><span class="num">${money(notional)}</span><span>滾後容錯（價格反向）</span><span class="num">${tol.toFixed(1)}%</span></div>`;
+}
+function renderWithdraw() {
+  const part = R.total ? R.total / R.parts : null, eq = R.wEq;
+  if (!part || eq == null) { $('wOut').innerHTML = '<div class="note">填入這一份目前的權益，檢查是否達提現門檻。</div>'; return; }
+  const x = eq / part;
+  if (x >= RULE.withdrawX) {
+    const wd = eq - 2 * part, newTotal = R.total - part + eq;
+    $('wOut').innerHTML = `<div class="verdict ok">✓ 已達 ${x.toFixed(1)} 倍：先提現</div><div class="kv" style="margin-top:8px"><span>建議提現（比照原文例，留約 2 份額在場內）</span><span class="num up">${money(wd)}</span>
+      <span>提現後場內</span><span class="num">${money(eq - wd)}</span><span>重劃後總本金（原場外＋提現＋場內）</span><span class="num">${money(newTotal)}</span><span>重劃為 ${R.parts} 份，每份</span><span class="num">${money(newTotal / R.parts)}</span></div>`;
+  } else $('wOut').innerHTML = `<div class="kv"><span>目前倍數</span><span class="num">${x.toFixed(2)} 倍</span><span>距提現門檻（3 倍）</span><span class="num">${money(part * 3 - eq)}</span></div>${eq <= 0 ? '<div class="note dn" style="margin-top:6px">這一份已歸零：依紀律只死這一份，不追加保證金；從場外充值下一份前，先檢查⑥的模式診斷。</div>' : ''}`;
+}
+function planText() {
+  const P = evalPlan(), M = P.M;
+  return [`【交易計畫】${new Date().toLocaleString('zh-TW', {hour12: false})}`, `商品 ${P.sym}｜${P.type === 'mid' ? '中線單' : '短線單'}｜${P.d > 0 ? '做多' : '做空'}`, `進場 ${P.E}｜止損 ${P.S}（${P.sd?.toFixed(2)}%）｜止盈 ${P.TP}（${P.td?.toFixed(2)}%）｜槓桿 ${P.L} 倍`,
+    M ? `保證金 ${money(M.part)}｜名目 ${money(M.notional)}｜止損虧 ${money(M.loss)}｜止盈賺 ${money(M.prof)}` : '', `答題結果：${P.pass ? '通過，可開倉' : '未通過，不開'}`, ...P.C.map(c => `${c.ok ? '✓' : c.hard ? '✗' : '!'} ${c.t}：${c.why.replace(/<[^>]+>/g, '')}`)].join('\n');
+}
+function logTrade() {
+  const P = evalPlan(), J = store.get(JK, []);
+  J.push({ts: Date.now(), kind: '交易', sym: P.sym, type: P.type === 'mid' ? '中線' : '短線', dir: P.d > 0 ? '多' : '空', lev: P.L, margin: P.part, entry: P.E, stop: P.S, tp: P.TP, pass: P.pass, res: null});
+  store.set(JK, J); $('rMsg').textContent = P.pass ? '已記入日誌' : '已記入日誌（注意：答題未通過）'; renderJournal();
+}
+function logCash(kind) {
+  const a = num('jAmt'); if (!a || a <= 0) { $('jMsg').textContent = '請先填金額'; return; }
+  const J = store.get(JK, []); J.push({ts: Date.now(), kind, amt: a}); store.set(JK, J); $('jAmt').value = ''; $('jMsg').textContent = `已記錄${kind} ${money(a)}`; renderJournal();
+}
+function renderJournal() {
+  const J = store.get(JK, []);
+  const dep = J.filter(x => x.kind === '充值'), wd = J.filter(x => x.kind === '提現'), tr = J.filter(x => x.kind === '交易');
+  const sum = a => a.reduce((s, x) => s + x.amt, 0), closed = tr.filter(x => x.res != null);
+  let streak = 0; for (let i = closed.length - 1; i >= 0 && closed[i].res < 0; i--) streak++;
+  const D = [];
+  if (dep.length >= 2 && !wd.length) D.push(['dn', `只充值不提現：已充值 ${dep.length} 次、${money(sum(dep))}，從未提現 → 影片指這是模式錯誤的訊號，先停手檢討`]);
+  if (streak >= 3) D.push(['dn', `連續 ${streak} 筆虧損（階梯式虧損）→ 模式可能錯誤，暫停開新倉`]);
+  const broke = tr.filter(x => !x.pass).length; if (broke) D.push(['dn', `${broke} 筆是在答題未通過的情況下開倉`]);
+  if (!D.length) D.push(['up', '目前沒有模式錯誤訊號']);
+  const wr = closed.length ? closed.filter(x => x.res > 0).length / closed.length * 100 : null;
+  $('jDiag').innerHTML = `<div class="kv" style="max-width:640px"><span>充值（死了幾份）</span><span class="num">${dep.length} 次／${money(sum(dep))}</span><span>提現</span><span class="num">${wd.length} 次／${money(sum(wd))}</span>
+    <span>提現 − 充值</span><span class="num ${sum(wd) - sum(dep) >= 0 ? 'up' : 'dn'}">${money(sum(wd) - sum(dep))}</span><span>已結算交易／勝率</span><span class="num">${closed.length} 筆${wr != null ? '／' + wr.toFixed(0) + '%' : ''}</span></div>` +
+    D.map(x => `<div class="chk"><div class="${x[0]}">${x[0] === 'up' ? '✓' : '⚠'}</div><div>${x[1]}</div></div>`).join('');
+  $('jBody').innerHTML = J.map((x, i) => ({x, i})).reverse().map(({x, i}) => x.kind === '交易'
+    ? `<tr><td class="num">${new Date(x.ts).toLocaleString('zh-TW', {hour12: false})}</td><td>交易</td><td>${esc(x.sym)}</td><td>${x.type}</td><td class="${x.dir === '多' ? 'up' : 'dn'}">${x.dir}</td><td class="num">${x.lev ?? '—'}</td><td class="num">${money(x.margin)}</td><td class="num">${x.entry ?? '—'}</td><td class="num">${x.stop ?? '—'}</td><td class="num">${x.tp ?? '—'}</td><td class="${x.pass ? 'up' : 'dn'}">${x.pass ? '通過' : '未通過'}</td>
+       <td><input type="number" step="any" data-j="${i}" value="${x.res ?? ''}" placeholder="例：+35 或 −30" style="width:110px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><button class="mini" data-del="${i}">刪除</button></td></tr>`
+    : `<tr><td class="num">${new Date(x.ts).toLocaleString('zh-TW', {hour12: false})}</td><td class="${x.kind === '提現' ? 'up' : 'dn'}">${x.kind}</td><td colspan="10" class="num">${money(x.amt)}</td><td><button class="mini" data-del="${i}">刪除</button></td></tr>`).join('') || '<tr><td colspan="13" class="mu">尚無紀錄：答完題按「記入交易日誌」，充值／提現也要記錄，診斷才準確。</td></tr>';
+  $('jBody').querySelectorAll('input[data-j]').forEach(el => el.onchange = () => { const J2 = store.get(JK, []); const v = parseFloat(el.value); J2[+el.dataset.j].res = isFinite(v) ? v : null; store.set(JK, J2); renderJournal(); });
+  $('jBody').querySelectorAll('button[data-del]').forEach(el => el.onclick = () => { const J2 = store.get(JK, []); J2.splice(+el.dataset.del, 1); store.set(JK, J2); renderJournal(); });
+}
+function journalCSV() {
+  const J = store.get(JK, []), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  return ['時間,類型,商品,單型,方向,槓桿,保證金,進場,止損,止盈,答題,結果%,金額', ...J.map(x => [new Date(x.ts).toLocaleString('zh-TW', {hour12: false}), x.kind, x.sym, x.type, x.dir, x.lev, x.margin, x.entry, x.stop, x.tp, x.pass == null ? '' : x.pass ? '通過' : '未通過', x.res, x.amt].map(q).join(','))].join('\n');
+}
+const dp = p => p == null ? 2 : p < 10 ? 4 : p < 1000 ? 2 : 1;
+
+/* ---------- boot ---------- */
+fetch('data.json').then(r => r.json()).then(d => {
+  DS.h4 = {bars: d.h4, H: 6, daily: false, view: 260, partialLast: true, tfLabel: 'BTCUSDT 4 小時', hLabel: '6 根（24 小時）',
+    sub: '永續合約 · 4 小時 · 2026/06/10–11/23 · 截圖還原',
+    note: '數據來源：由使用者提供的兩張 Binance 4 小時截圖（2026/11/23 17:18）逐像素辨識還原並合併，共 1,000 根。價格誤差約 ±1 像素（≈ ±55 USDT），成交量誤差約 ±1 像素（≈ ±650 BTC）；已核對截圖表頭：MA7 61,198 / MA25 60,559 / MA99 67,477（截圖 61,181 / 60,557 / 67,472）。'};
+  if (d.soxl) DS.soxl = {bars: d.soxl, H: 6, daily: false, view: 260, partialLast: true, dp: 2, tfLabel: 'SOXLUSDT 4 小時', hLabel: '6 根（24 小時）',
+    sub: 'SOXLUSDT 永續 · 4 小時 · 2026/08/10–11/23 · 截圖還原',
+    note: '數據來源：由使用者提供的 Binance SOXLUSDT 4 小時截圖（2026/11/23 18:43）逐像素辨識還原，共 628 根（其中 2 根被均線遮住的小十字線以平盤補上）。價格誤差約 ±1 像素（≈ ±0.17 USDT）；已核對截圖表頭：MA7 34.82 / MA25 37.20 / MA99 49.87（截圖 34.76 / 37.18 / 49.88）。8 月至 9 月成交量極小，部分量柱低於 1 像素記為 0，該段量價訊號參考性較低。'};
+  DS.d1 = {bars: d.d1, H: 5, daily: true, view: 200, partialLast: true, tfLabel: 'BTCUSDT 日 K', hLabel: '5 根（5 天）',
+    sub: '永續合約 · 日 K · 2025/03/04–2026/11/23 · 截圖還原',
+    note: '數據來源：由使用者提供的 Binance 日 K 截圖（2026/11/23 17:18）逐像素辨識還原，共 630 根。價格誤差約 ±1 像素（≈ ±90 USDT），成交量誤差約 ±2,500 BTC；已核對截圖表頭：MA7 61,716 / MA25 70,380 / MA99 77,740（截圖 61,710 / 70,376 / 77,769）。'};
+  showTab('h4');
+  // 嘗試自動載入即時行情（GitHub Pages 可用）；失敗則停留在截圖數據
+  liveLoad(false, true).then(ok => { if (ok) showTab('live'); });
+}).catch(e => { document.getElementById('panel').innerHTML = '<div class="sec err">資料載入失敗：' + esc(e.message) + '</div>'; });
+})();
+</script>
+</body>
+</html>
