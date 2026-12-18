@@ -564,6 +564,34 @@ def safe(name, fn, *a):
         return None
 
 
+def keep_newer(new, old):
+    """Yahoo 偶爾少回傳最後一天或漏掉整個代碼：新資料日期比上一版舊、或缺項時，保留上一版。"""
+    if not new or not old:
+        return new or old
+    kept = []
+    ot, nt = old.get("taiex"), new.get("taiex")
+    if ot and (not nt or ot.get("date", "") > nt.get("date", "")):
+        new["taiex"] = ot
+        kept.append(ot.get("name", "taiex"))
+    cfg = {"world": {s for s, _ in WORLD}, "ai": {s for s, _ in AI9}, "macro": {m[0] for m in MACRO}}
+    for g in ("world", "ai", "macro"):
+        prev = {x.get("sym"): x for x in old.get(g) or [] if x.get("sym") in cfg[g]}
+        cur = {x.get("sym"): x for x in new.get(g) or []}
+        out = []
+        for sym in list(prev) + [s for s in cur if s not in prev]:
+            n, o = cur.get(sym), prev.get(sym)
+            if o and (not n or o.get("date", "") > n.get("date", "")):
+                out.append(o)
+                kept.append(o.get("name", sym))
+            else:
+                out.append(n)
+        new[g] = out
+    if kept:
+        log("keep_newer：沿用上一版較新資料", kept)
+        new["kept_prev"] = kept
+    return new
+
+
 def main():
     old = {}
     if OUT.exists():
@@ -571,7 +599,7 @@ def main():
             old = json.loads(OUT.read_text("utf-8"))
         except Exception:
             old = {}
-    markets = safe("markets", fetch_markets) or old.get("markets")
+    markets = keep_newer(safe("markets", fetch_markets), old.get("markets"))
     fear = safe("fear", fetch_fear) or old.get("fear")
     tv = safe("cal_tradingview", cal_tradingview) or []
     j10 = safe("cal_jin10", cal_jin10) or []
