@@ -1,4 +1,4 @@
-// 直接取用 trade-desk.html 裡的分析程式，確保通知和網頁的判斷完全一致
+// 直接取用 trade-desk-v2.html 裡的分析程式，確保通知和網頁的判斷完全一致
 import fs from 'node:fs';
 export function load(html) {
   const s = fs.readFileSync(html, 'utf8'), cut = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('找不到分析程式：' + a); return s.slice(i, j); };
