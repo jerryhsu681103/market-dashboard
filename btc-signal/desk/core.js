@@ -190,5 +190,14 @@ function review(B){
  return {position:r.position,next,events:events.filter(e=>B.at-e.time<=7*day).sort((a,b)=>b.time-a.time)};
 }
 
-globalThis.DeskCore={review,freshness,day,hour,ymd,symbols,prepare,run,order,exitAt,summarize,indicators,join};
+// Use stable event keys. One approach to a level can span many polling intervals.
+function unseen(events,seen,now){
+ const ids=new Set();
+ return events.filter(e=>{
+  if(e.time<=now-hour||e.time>now||Object.hasOwn(seen,e.key)||ids.has(e.key))return false;
+  ids.add(e.key);
+  return e.type!=='收盤候選'||!events.some(p=>p.s===e.s&&p.signal===e.signal&&p.type==='模擬進場');
+ }).sort((a,b)=>a.time-b.time);
+}
+globalThis.DeskCore={unseen,review,freshness,day,hour,ymd,symbols,prepare,run,order,exitAt,summarize,indicators,join};
 })();

@@ -2,8 +2,8 @@
 <html lang="zh-Hant-TW"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>交易紀律台 · 行情與策略回測</title>
-<meta name="theme-color" content="#0c1219"><link rel="stylesheet" href="desk/ui.css?v=31">
-<script defer src="desk/core.js?v=31"></script><script defer src="desk/sample.js?v=31"></script><script defer src="desk/app.js?v=31"></script>
+<meta name="theme-color" content="#0c1219"><link rel="stylesheet" href="desk/ui.css?v=32">
+<script defer src="desk/core.js?v=32"></script><script defer src="desk/sample.js?v=32"></script><script defer src="desk/app.js?v=32"></script>
 </head><body>
 <header><div class="top wrap">
 <a class="brand" href="#market"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="1" y="1" width="32" height="32" fill="var(--lime)" rx="9"/><path stroke="#101818" stroke-width="1.6" d="M9 12V26M17 6V23M25 9V24"/><path stroke="#101818" stroke-width="4.5" d="M9 16V23M17 10V18M25 13V21"/></svg>交易紀律台</a>
@@ -11,6 +11,7 @@
 <div class="right"><button id="theme" title="切換淺色或深色" aria-label="切換淺色或深色"></button><a class="outline" href="trade-desk-v2.html" target="_blank" rel="noopener">原版與日誌</a></div>
 </div></header>
 <main class="wrap">
+<div id="newEvents" role="status" aria-live="polite" hidden><strong>新模擬事件</strong><span id="newText"></span><a href="#alerts">查看紀錄</a><button id="dismiss" aria-label="關閉提醒">關閉</button></div>
 <section id="market">
 <div class="heading"><div><h1>市場總覽</h1><div class="sub" id="summary" aria-live="polite">正在核對 12 檔行情</div></div><div class="row"><span class="muted time" id="stamp"></span><button id="refresh" class="outline row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1 6M20 4v7h-7"/></svg>更新</button></div></div>
 <div class="layout">
@@ -39,13 +40,13 @@
 <div class="heading"><div><h1>訊號紀錄</h1><div class="sub">風控版 · 台北時間 · 只追蹤模型，未讀取券商帳戶</div></div><button class="outline" id="check">重新檢查</button></div>
 <div class="panel pad"><h2>近 7 天進出場</h2><p id="eventStatus"></p><div id="events"></div></div>
 <div class="panel pad"><h2>模擬部位與收盤候選</h2><p>最新一根完整 K 線決定候選方向。下一根開盤通過風險檢查後才建立模擬部位。停損與停利以最新可見高低價檢查，時間為資料確認時間。</p><div id="positions"></div></div>
-<div class="panel pad"><h2>提醒範圍</h2><p>本頁開啟時每 5 分鐘檢查行情。未更新的商品暫停產生訊號。刷新頻率受上游資料與瀏覽器限制，實際成交可能偏離模型價。原版 GitHub 通知採用舊規則，請以版本區分。</p><p>手動登錄的部位及帳戶紀錄留在原瀏覽器的<a href="trade-desk-v2.html" target="_blank" rel="noopener">原版交易台</a>。本頁不會代為交易或修改紀錄。</p></div>
+<div class="panel pad"><div class="row between"><h2>提醒範圍</h2><button class="outline" id="desktop">開啟系統通知</button></div><p>站內提醒已啟用。看板開著時每 5 分鐘檢查行情，最近一小時內的新事件在頁面頂端顯示一次。可另行允許此瀏覽器發出系統通知。關閉頁面或瀏覽器暫停背景分頁時，網頁通知會中斷。未更新的商品暫停產生訊號。刷新頻率受上游資料與瀏覽器限制，實際成交可能偏離模型價。原版 GitHub 通知採用舊規則，請以版本區分。</p><p>手動登錄的部位及帳戶紀錄留在原瀏覽器的<a href="trade-desk-v2.html" target="_blank" rel="noopener">原版交易台</a>。本頁不會代為交易或修改紀錄。</p></div>
 </section>
 <section id="rules" hidden>
 <div class="heading"><div><h1>模型健檢</h1><div class="sub">原版規則重現 · 成交假設 · 資料品質</div></div><a class="outline" href="#test">檢視回測</a></div>
 <div class="panel pad prose"><h2>先控制曝險，再評估訊號</h2>
 <p>固定樣本中，風控版與中線基準都完成 89 筆交易，39 筆獲利。縮小部位使組合最大回撤從 10.00% 降至 3.35%，組合報酬也從 1.24% 降至 1.00%。逐筆平均淨報酬仍為負值。這套規則適合先模擬追蹤，尚無穩定獲利證據。</p>
-<p>增加指標作為硬性門檻後，52 筆的平均交易報酬為 −2.47%。改用 ATR 出場後，160 筆降至平均 −1.86%，最大回撤達 19.42%。短線前段平均 +0.30%，後段轉為 −0.57%。所有模型均為歷史研究，風控版是在看到初步結果後設計，時間切分仍屬回顧性檢查。</p></div>
+<p>增加指標作為硬性門檻後，52 筆的平均交易報酬為 −2.47%。改用 ATR 出場後，160 筆平均 −1.86%，最大回撤達 19.42%。短線前段平均 +0.30%，後段轉為 −0.57%。所有模型均為歷史研究，風控版是在看到初步結果後設計，時間切分仍屬回顧性檢查。</p></div>
 <div class="panel pad prose"><h2>原版勝率為何容易誤讀</h2>
 <p>原版 SOXX 為 5 勝 1 敗，83.3% 的 Wilson 95% 區間約 43.6%–97.0%。它假設各筆獨立，遇到同一波行情可能更不確定。K 線旁的百分比統計下一根收漲的頻率，和完整交易勝率不同。</p>
 <p>原版頁面使用形成中的日線及 4 小時線，歷史函式採前一日和已完成的區間，並假設在訊號收盤價成交。原版即時流程另有歷史均值為負就跳過的條件，原始回測未套用。其停利距離按 1 ÷ 倍數，交易計畫則按 1.002 ÷ 倍數。下表重現原程式，含原有樣本長度與費用假設，單份報酬含槓桿。</p><div id="legacy"></div>

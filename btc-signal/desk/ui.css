@@ -41,3 +41,7 @@ footer{font-size:13px;text-align:center;margin:28px 0 20px}body.offline [href*="
 .ticker{font-size:22px}.quoteName{width:100%}.big{font-size:27px}.quoteInfo{gap:7px;font-size:14px}#legend{gap:5px;font-size:12px}#legend span+span{display:none}#length button{padding:4px 6px}#chart{height:282px}.chartfoot{line-height:1.7}.tiles{grid-template-columns:repeat(3,1fr);gap:15px 4px}.tiles>div,.tiles>div:first-child{border:0;padding:0}.tiles b,#stats b{font-size:19px}.tiles em,.tiles small{font-size:13px}.settings label{min-width:43%}.settings select{padding-left:6px;min-width:0;font-size:14px}.pad h2,#readout h2,#risk h2{font-size:17px}.scroll{margin-right:-13px}.scroll th,.scroll td{padding:10px 8px}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--panel)}.scroll th:first-child{background:var(--soft);z-index:2}.links{line-height:2.3}footer{font-size:12px}.time{max-width:76%}}
 @media print{body{color:#111;background:#fff}header,.settings,#csv,footer{display:none}.panel{break-inside:avoid}.scroll{overflow:visible;max-height:none!important}th,td{padding:4px}}
 
+
+#newEvents:not([hidden]){padding:12px 18px;border:1px solid var(--lime);display:flex;align-items:center;gap:15px;margin-top:15px;flex-wrap:wrap;border-radius:9px;font-size:15px;background:var(--select)}
+#newText{flex:1;min-width:205px}#newEvents button{border:1px solid var(--mut)}.muted{color:var(--mut)}
+@media(max-width:620px){#newText{flex-basis:100%}#desktop{font-size:13px}.tiles>div:first-child{min-width:0}.tiles>div:first-child b{font-size:17px}}

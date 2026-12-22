@@ -46,4 +46,11 @@ for(const m of ['guard','base','filtered','enhanced','short']){
 assert.equal(stats.guard.n,89);assert.equal(stats.guard.w,39);assert.equal(stats.guard.exp,stats.base.exp);
 assert.equal(stats.guard.dd.toFixed(5),'-0.03350');assert.equal(stats.base.dd.toFixed(5),'-0.10001');
 assert.ok(stats.enhanced.exp<0);
+const candidate={key:'a',signal:9000,time:9100,s:'MU',type:'收盤候選'};
+const entered={...candidate,key:'b',type:'模擬進場'};
+const stop={...candidate,key:'c',time:9800,type:'停損'};
+assert.deepEqual(C.unseen([candidate,entered,entered,stop],{},10000),[entered,stop]);
+assert.deepEqual(C.unseen([entered,stop],{b:9200},10000),[stop]);
+assert.deepEqual(C.unseen([candidate],{},15000),[]);
+assert.deepEqual(C.unseen([stop],{},9500),[]);
 console.log('OK');

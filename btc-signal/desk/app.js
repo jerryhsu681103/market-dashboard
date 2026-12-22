@@ -223,6 +223,43 @@ async function btc(){
  if(h.at(-1)[0]+14400<=Date.now()/1000||d.at(-1)[0]+86400<=Date.now()/1000)throw Error('延遲');
  return {sym:'BTCUSDT',at:Math.floor(Date.now()/1000),closed:false,h,d};
 }
+const noticeSetting=()=>'Notification' in window&&Notification.permission==='granted'&&storeRead('desktop')==='on';
+function displaySetting(){
+ const btn=$('desktop');
+ const support=('Notification' in window)&&window.isSecureContext;
+ btn.disabled=!support||Notification.permission==='denied';
+ btn.textContent=!support?'瀏覽器不支援系統通知':Notification.permission==='denied'?'系統通知已封鎖':noticeSetting()?'關閉系統通知':'開啟系統通知';
+ btn.setAttribute('aria-pressed',String(noticeSetting()));
+}
+$('desktop').onclick=async()=>{
+ try{
+  if(noticeSetting())storeWrite('desktop','off');
+  else if(await Notification.requestPermission()==='granted')storeWrite('desktop','on');
+  displaySetting();
+ }catch{$('desktop').textContent='無法授權，仍可看站內提醒'}
+};
+$('dismiss').onclick=()=>{$('newEvents').hidden=true;document.title='交易紀律台 · 行情與策略回測'};
+function publishEvents(){
+ const now=Math.floor(Date.now()/1000);
+ let seen={};
+ try{seen=JSON.parse(storeRead('seen')||'{}')||{}}catch{}
+ const all=S.filter(valid).flatMap(s=>liveState(s).events);
+ const fresh=C.unseen(all,seen,now);
+ for(const e of all)if(!seen[e.key])seen[e.key]=now;
+ storeWrite('seen',JSON.stringify(Object.fromEntries(Object.entries(seen).filter(([,t])=>t>=now-8*86400))));
+ if(!fresh.length)return;
+ const title='交易紀律台 · '+fresh.length+' 筆模擬事件';
+ const body=fresh.map(e=>`${sym(e.s)} ${e.side===1?'多':'空'}方 ${e.provisional?'盤中觸價 · ':''}${e.type} ${price(e.price)}（${fmtDate(e.time)}）`).join('　');
+ $('newText').textContent=body;
+ $('newEvents').hidden=false;
+ document.title=title;
+ if(noticeSetting())try{
+  const n=new Notification(title,{body,tag:'tr3-'+fresh[0].key});
+  n.onclick=()=>{window.focus();location.hash='alerts';n.close()};
+ }catch{$('desktop').textContent='此裝置僅支援站內提醒'}
+}
+displaySetting();
+
 async function refresh(){
  if(offline||loading)return;
  loading=true;render();
@@ -238,7 +275,7 @@ async function refresh(){
    bad[s]=false;delete watchCache[s];
   }catch{bad[s]=true}
  }));
- loading=false;loaded=true;last=Date.now()/1000;render();
+ loading=false;loaded=true;last=Date.now()/1000;render();publishEvents();
 }
 $('refresh').onclick=$('check').onclick=refresh;
 function route(){
@@ -256,7 +293,7 @@ window.addEventListener('hashchange',route);
 let resize;
 window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(screen==='market')draw();if(screen==='test')test()},150)});
 if(!offline){
- setInterval(()=>{if(!document.hidden&&Date.now()/1000-last>=295)refresh()},15000);
+ setInterval(()=>{if((!document.hidden||noticeSetting())&&Date.now()/1000-last>=295)refresh()},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()/1000-last>=295)refresh();else render()}});
 }
 route();
