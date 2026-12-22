@@ -52,6 +52,7 @@ main{max-width:1560px;margin:0 auto;padding:16px 20px 60px}
 .af{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--soft)}
 .af div{padding:9px 18px} .af b{display:block;font-size:18px;color:var(--ink)} .af b.up{color:var(--up)} .af b.dn{color:var(--dn)}
 .al{display:grid;grid-template-columns:88px 1fr;gap:6px 12px;padding:12px 18px;font-size:14.5px} .al dt{color:var(--soft)} .al dd{margin:0}
+.k8{border-top:1px solid var(--line);padding:9px 0} .k8 summary{cursor:pointer;font-weight:600;font-size:14.5px} .k8 .tw{margin-top:8px;max-height:420px;overflow:auto} .k8 th,.k8 td{padding:7px 8px}
 .chart{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .chart h3{font-size:14px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .tv{height:430px}
@@ -318,12 +319,12 @@ async function kl(sym, iv, limit) {
   return (await r.json()).map(k => ({t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5]}));
 }
 async function bars(n) {
-  if (n.m === 'BN') { const [d, h] = await Promise.all([kl(n.code, '1d', 400), kl(n.code, '4h', 1000)]); return {d, h, src: '幣安即時 K 線', at: Date.now(), live: true, vol: h.slice(0, -1), volName: ' 4 小時 K '}; }
+  if (n.m === 'BN') { const [d, h] = await Promise.all([kl(n.code, '1d', 400), kl(n.code, '4h', 1000)]); return {d, h, src: '幣安即時 K 線', at: Date.now(), live: true, closed: false, stat: n.alt ? 's' : 'c', vol: h.slice(0, -1), volName: ' 4 小時 K '}; }
   if (!n.y) { const e = new Error('none'); e.none = 1; throw e; }
   const r = await fetch(KBASE + encodeURIComponent(n.y) + '.json?t=' + Math.floor(Date.now() / 3e5), {signal: AbortSignal.timeout(9000)});
   if (r.status === 404) { const e = new Error('404'); e.none = 1; throw e; } if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(), f = a => a.map(x => ({t: x[0] * 1000, o: x[1], h: x[2], l: x[3], c: x[4], v: x[5]})), d = f(j.d);
-  return {d, h: f(j.h), src: 'Yahoo K 線', at: j.at * 1000, live: false, vol: j.closed ? d : d.slice(0, -1), volName: '日 K '};
+  return {d, h: f(j.h), src: 'Yahoo K 線', at: j.at * 1000, live: false, closed: j.closed, stat: 's', vol: j.closed ? d : d.slice(0, -1), volName: '日 K '};
 }
 
 /* ---------- 分析 ---------- */
@@ -333,13 +334,32 @@ function trend(c, e = c.length) {      // 收盤在 25 均線哪一側，且均�
   return a == null || z == null ? 0 : l > a && a > z ? 1 : l < a && a < z ? -1 : 0;
 }
 function rsi(c, n = 14) { let g = 0, l = 0; for (let i = 1; i < c.length; i++) { const x = c[i] - c[i - 1], u = Math.max(x, 0), w = Math.max(-x, 0); if (i <= n) { g += u / n; l += w / n; } else { g = (g * (n - 1) + u) / n; l = (l * (n - 1) + w) / n; } } return c.length <= n ? null : l === 0 ? 100 : 100 - 100 / (1 + g / l); }
-function candle(p, b) {      // 最近一根已收盤 4 小時 K 的反轉型態
-  const body = Math.abs(b.c - b.o), rg = b.h - b.l || 1e-9, up = b.h - Math.max(b.o, b.c), dn = Math.min(b.o, b.c) - b.l;
-  if (b.c > b.o && p.c < p.o && b.c >= p.o && b.o <= p.c) return [1, '多頭吞噬'];
-  if (b.c < b.o && p.c > p.o && b.c <= p.o && b.o >= p.c) return [-1, '空頭吞噬'];
-  if (dn >= .6 * rg && body <= .35 * rg && up <= .15 * rg) return [1, '長下影線'];
-  if (up >= .6 * rg && body <= .35 * rg && dn <= .15 * rg) return [-1, '長上影線'];
-  return null;
+/* 八種 K 線型態：定義取自《BTCUSDT 極短線逐根K線研判》，機率改用大樣本重算
+   c＝比特幣 2018/01–2026/12（Bitstamp），s＝35 檔股票；d 日線、h 4 小時；t：[次數, 下一根上漲%, 往後 5 根上漲%]；r：往後 5 根高低點各幾倍 ATR（兩邊都守住約 2/3） */
+const K8N = ['大陽線', '小陽線', '長下影', '十字', '長上影', '小陰線', '大陰線', '影片型態'];
+const K8 = {
+  c: {h: {b: 51.0, r: [2.0, 2.06], t: [[1729, 45.9, 51.1], [4562, 46.1, 51.2], [2528, 47.9, 47.8], [2307, 50.6, 50.6], [1878, 54.3, 51.3], [4252, 57.1, 53.3], [1588, 56.2, 53.8], [795, 50.2, 49.4]]},
+    d: {b: 50.7, r: [2.01, 1.94], t: [[363, 47.4, 51.5], [726, 47.7, 50.6], [410, 43.7, 52.2], [370, 51.1, 51.6], [255, 52.5, 50.6], [712, 56.0, 53.8], [280, 58.9, 52.1], [137, 46.7, 50.4]]}},
+  s: {h: {b: 47.9, r: [2.53, 2.51], t: [[1317, 46.2, 49.6], [3532, 46.8, 49.3], [1855, 46.1, 46.6], [1757, 46.4, 48.4], [1746, 50.7, 50.6], [3740, 48.9, 49.5], [1393, 49.5, 49.5], [852, 49.4, 48.9]]},
+    d: {b: 50.4, r: [2.42, 2.21], t: [[1365, 50.1, 51.9], [2865, 51.2, 52.4], [1530, 49.1, 55.8], [1402, 49.6, 52.9], [1303, 50.9, 54.0], [2875, 48.6, 50.1], [1410, 53.8, 55.0], [375, 52.5, 53.3]]}}
+};
+function k8(b) {      // 每根 K 線的型態、位置、量比、ATR
+  let A = 0; const out = [];
+  for (let i = 0; i < b.length; i++) {
+    const x = b[i], p = b[i - 1], q = b[i - 2], pc = p ? p.c : x.o, tr = Math.max(x.h - x.l, Math.abs(x.h - pc), Math.abs(x.l - pc));
+    A = i < 14 ? (A * i + tr) / (i + 1) : (A * 13 + tr) / 14;
+    const rg = Math.max(x.h - x.l, 1e-9), bd = Math.abs(x.c - x.o), up = x.h - Math.max(x.o, x.c), dn = Math.min(x.o, x.c) - x.l, g = x.c >= x.o;
+    const dt = p ? (p.c - b[Math.max(0, i - 6)].c) / A : 0; let v = '';      // 反轉型態要出現在明顯漲跌之後才算
+    if (q) { const b1 = Math.abs(q.c - q.o), b2 = Math.abs(p.c - p.o), mid = (q.o + q.c) / 2;
+      if (b1 >= .6 * A && b2 <= .35 * b1 && bd >= .5 * b1) { if (q.c < q.o && g && x.c > mid) v = '晨星'; else if (q.c > q.o && !g && x.c < mid) v = '黃昏之星'; } }
+    if (!v && p && bd > Math.abs(p.c - p.o)) { if (g && p.c < p.o && x.c >= p.o && x.o <= p.c * 1.0005 && dt < -2) v = '看漲吞噬'; else if (!g && p.c > p.o && x.c <= p.o && x.o >= p.c * .9995 && dt > 2) v = '看跌吞噬'; }
+    if (!v && bd <= .35 * rg) { if (dn >= .6 * rg && up <= .15 * rg && dt < -2) v = '錘子'; else if (up >= .6 * rg && dn <= .15 * rg && dt > 2) v = '射擊之星'; }
+    const k = v ? 7 : bd <= .1 * rg ? 3 : bd >= .6 * A && bd >= .6 * rg ? (g ? 0 : 6) : up >= .5 * rg && up >= dn ? 4 : dn >= .5 * rg ? 2 : g ? 1 : 5;
+    let lo = Infinity, hi = -Infinity, vs = 0; for (let j = Math.max(0, i - 9); j <= i; j++) { lo = Math.min(lo, b[j].l); hi = Math.max(hi, b[j].h); } for (let j = i - 20; j < i; j++) vs += j >= 0 ? b[j].v : NaN;
+    const z = (x.c - lo) / (hi - lo || 1);
+    out.push({k, name: v || K8N[k], pos: z <= .25 ? '低檔' : z >= .75 ? '高檔' : '中間', vr: vs > 0 ? x.v / (vs / 20) : null, atr: A});
+  }
+  return out;
 }
 const midPlan = (E, lo, hi, d) => { const s = d > 0 ? lo : hi, dist = (E - s) * d / E * 100; return {s, dist, lev: dist > 0 ? Math.min(10, Math.floor(80 / dist)) : 0}; };
 const range = (h, e) => { let lo = Infinity, hi = -Infinity; for (let i = Math.max(0, e - 20); i < e; i++) { lo = Math.min(lo, h[i].l); hi = Math.max(hi, h[i].h); } return [lo, hi]; };
@@ -359,7 +379,7 @@ function past(h, d) {      // 同一套中線規則走一遍歷史：先到止�
 function study(B) {
   const {d, h} = B, dc = d.map(x => x.c), hc = h.map(x => x.c), E = hc.at(-1), dD = trend(dc), d4 = trend(hc), [lo, hi] = range(h, h.length - 1);
   const amp = Math.max(...d.slice(-3).map(x => (x.h - x.l) / x.o * 100)), v = B.vol, lv = v.at(-1), vr = lv.v / (avg(v.map(x => x.v), 20, v.length - 1) || Infinity), vd = Math.sign(lv.c - lv.o);
-  const A = {E: round(E), lo: round(lo), hi: round(hi), amp: +amp.toFixed(1), dD, d4, vr, vd, rsi: rsi(hc), dMA: avg(dc, 25), hMA: avg(hc, 25), k: candle(h.at(-3), h.at(-2)), hist: past(h, d), B, dS: avg(dc, 25) - avg(dc, 25, dc.length - 5), hS: avg(hc, 25) - avg(hc, 25, hc.length - 5)};
+  const A = {E: round(E), lo: round(lo), hi: round(hi), amp: +amp.toFixed(1), dD, d4, vr, vd, rsi: rsi(hc), dMA: avg(dc, 25), hMA: avg(hc, 25), hist: past(h, d), B, dS: avg(dc, 25) - avg(dc, 25, dc.length - 5), hS: avg(hc, 25) - avg(hc, 25, hc.length - 5)};
   const both = dD && dD === d4, m = both ? midPlan(E, lo, hi, d4) : null;
   A.dir = d4 || dD || 1; A.type = 'mid';
   const H = A.hist;
@@ -376,13 +396,25 @@ function study(B) {
     A.turn = dD && d4 ? '等日線和 4 小時轉成同一個方向。' : dD ? need('4 小時', dD, A.hMA, A.hS) + `，就和日線同樣偏${word(dD)}。` : d4 ? need('日線', d4, A.dMA, A.dS) + `，就和 4 小時同樣偏${word(d4)}。` : '等日線和 4 小時都走出方向。'; }
   return A;
 }
+const k8End = (B, tf) => B[tf].length - (B.closed ? 1 : 2);      // 最近一根已收盤的 K 線
+const k8Bias = (B, tf, k) => B.stat !== 'c' ? 0 : (x => x >= 3 ? 1 : x <= -3 ? -1 : 0)(K8.c[tf].t[k][1] - K8.c[tf].b);      // 股票在樣本外測試沒有方向性，不給方向
+const k8All = (B, tf) => (B.k8 ??= {})[tf] ??= k8(B[tf]);
+function k8Line(B, tf) {
+  const i = k8End(B, tf), x = k8All(B, tf)[i], c = B[tf][i].c, T = K8[B.stat][tf], [n, p1] = T.t[x.k], b = k8Bias(B, tf, x.k);
+  return `<b>${tf === 'd' ? '日線' : '4 小時'}：${x.name}</b>，${x.pos}${x.vr == null ? '' : `、量比 ${x.vr.toFixed(1)}`}。過去 ${n.toLocaleString('en-US')} 次，下一根上漲 ${Math.round(p1)}%（${b > 0 ? '略偏漲' : b < 0 ? '略偏跌' : '沒有方向'}）；往後 5 根約三分之二機率落在 ${P(round(c - T.r[1] * x.atr))}–${P(round(c + T.r[0] * x.atr))}`;
+}
+function k8Table(B, tf) {
+  const e = k8End(B, tf), a = k8All(B, tf), b = B[tf], T = K8[B.stat][tf], L = []; let hit = 0, tot = 0;
+  for (let i = e; i > e - 30 && i > 20; i--) { const x = a[i], q = k8Bias(B, tf, x.k), nx = i < e ? Math.sign(b[i + 1].c - b[i].c) : null, f = i + 5 <= e ? (b[i + 5].c / b[i].c - 1) * 100 : null; if (q && nx) { tot++; if (q === nx) hit++; }
+    L.push(`<tr class="n"><td>${tf === 'd' ? new Date(b[i].t + 432e5).toLocaleDateString('zh-TW', {month: '2-digit', day: '2-digit', timeZone: 'UTC'}) : when(b[i].t)}</td><td>${P(b[i].c)}</td><td class="l">${x.name}</td><td class="${q > 0 ? 'up' : q < 0 ? 'dn' : ''}">${Math.round(T.t[x.k][1])}%</td><td>${nx == null ? '—' : (nx > 0 ? '漲' : nx < 0 ? '跌' : '平') + (q ? (q === nx ? ' ✓' : ' ✗') : '')}</td><td class="${f > 0 ? 'up' : f < 0 ? 'dn' : ''}">${f == null ? '—' : (f > 0 ? '+' : '') + pc(f)}</td><td class="l">${x.pos}</td><td>${x.vr == null ? '—' : x.vr.toFixed(1)}</td></tr>`); }
+  return `<details class="k8" data-tf="${tf}"><summary>最近 30 根${tf === 'd' ? '日 K' : ' 4 小時 K'} 的逐根型態</summary><div class="tw"><table><thead><tr><th>${tf === 'd' ? '日期' : '開始時間'}</th><th>收盤</th><th class="l">型態</th><th>上漲率</th><th>下一根</th><th>5 根後</th><th class="l">位置</th><th>量比</th></tr></thead><tbody>${L.join('')}</tbody></table></div>${tot ? `<p class="tip">有方向的 ${tot} 根中，下一根猜對 ${hit} 根（${pc(hit / tot * 100, 0)}）。</p>` : ''}</details>`;
+}
 function anHTML() {
   const A = AN; if (!A) return '';
   if (A.msg) return `<div class="ah"><b>${esc(A.title)}</b><p>${A.msg}</p></div>${A.gauge ? '<div class="gauge" id="gauge"></div>' : ''}`;
   const c = A.dir > 0 ? 'up' : 'dn', B = A.B, K = check(), side = (d, ma, e) => `${d ? '偏' + word(d) : '方向不明'}。收盤 ${P(e)}，在 25 均線 ${P(round(ma))} ${e > ma ? '上方' : '下方'} ${pc(Math.abs(e / ma - 1) * 100)}`;
   const warn = [], old = (Date.now() - A.B.h.at(-1).t) / 864e5;
   if (A.act && (A.dir > 0 ? A.rsi > 72 : A.rsi < 28)) warn.push(`4 小時 RSI ${A.rsi.toFixed(0)}，短線${A.dir > 0 ? '漲' : '跌'}多了，容易先${A.dir > 0 ? '回檔' : '反彈'}`);
-  if (A.act && A.k && A.k[0] !== A.dir) warn.push(`最近一根 4 小時出現${A.k[1]}，和建議方向相反`);
   if (A.amp > 10) warn.push(`近 3 日最大振幅 ${pc(A.amp)}，波動大，槓桿不超過 10 倍`);
   if (A.type === 'mid' && A.act && A.vr < .7) warn.push(`最近一根${B.volName}量只有均量的 ${A.vr.toFixed(1)} 倍，動能不足`);
   if (old > 5) warn.push(`最後一根 K 線是 ${when(B.h.at(-1).t)}，數據偏舊`);
@@ -392,9 +424,10 @@ function anHTML() {
   ${A.act ? `<div class="af n"><div>進場<b>${P(F.E)}</b></div><div>止損<b class="dn">${P(F.S)}</b></div><div>止盈<b class="up">${P(F.TP)}</b></div><div>槓桿<b>${F.L ?? '—'} 倍</b></div><div>止損虧<b>${U(K.loss)}</b></div><div>止盈賺<b>${U(K.win)}</b></div></div>` : ''}
   <dl class="al n"><dt>日線</dt><dd>${side(A.dD, A.dMA, A.E)}</dd><dt>4 小時</dt><dd>${side(A.d4, A.hMA, A.E)}；RSI ${A.rsi.toFixed(0)}</dd>
   <dt>前高前低</dt><dd>${P(A.hi)}／${P(A.lo)}（近 20 根 4 小時）</dd><dt>量能</dt><dd>最近一根${B.volName}是均量的 ${isFinite(A.vr) ? A.vr.toFixed(1) : '—'} 倍，收${A.vd > 0 ? '漲' : A.vd < 0 ? '跌' : '平'}</dd>
-  ${A.k ? `<dt>K 線型態</dt><dd>${A.k[1]}（偏${word(A.k[0])}）</dd>` : ''}<dt>何時改變</dt><dd>${turn}</dd>
+  <dt>K 線型態</dt><dd>${k8Line(B, 'd')}<br>${k8Line(B, 'h')}</dd><dt>何時改變</dt><dd>${turn}</dd>
   ${warn.length ? `<dt>留意</dt><dd>${warn.map(esc).join('；')}</dd>` : ''}
   <dt>過去驗證</dt><dd>${A.type === 'short' ? '短線規則在 35 檔股票測試 134 次，平均每次虧一份的 1.7%，沒有優勢。以下是中線規則的結果：' : ''}${H.n ? `同一套中線規則自 ${new Date(H.from).toLocaleDateString('zh-TW')} 起出現 ${H.n} 次，先到止盈 ${H.win} 次（${pc(H.win / H.n * 100, 0)}），平均每次 <span class="${H.avg >= 0 ? 'up' : 'dn'}">${H.avg > 0 ? '+' : ''}${pc(H.avg, 0)}</span>（佔一份，已扣手續費）${H.n < 20 ? '。次數太少，只能參考' : ''}` : '這段數據裡沒有完成的中線訊號，無法驗證'}</dd></dl>
+  <div style="padding:0 18px 10px">${k8Table(B, 'h')}${k8Table(B, 'd')}<p class="tip">型態機率以${B.stat === 'c' ? '比特幣 2018 年以來的 K 線' : ' 35 檔股票的 K 線'}統計，上漲率是指下一根。${B.stat === 'c' ? '方向優勢很小，扣掉手續費後賺不到錢，' : '股票測不到方向優勢，'}只供挑進場時機和估計波動，不影響上方的開倉建議。</p></div>
   <p class="tip" style="padding:0 18px 14px;margin:0">${B.src}，${when(B.at)} 取得。由固定規則算出，不是預測；下單前請對照圖表。<button class="btn sm" id="again" style="margin-left:8px">重新分析</button></p>`;
 }
 function gauge() {
@@ -403,7 +436,7 @@ function gauge() {
   s.textContent = JSON.stringify({interval: '4h', width: '100%', height: 420, isTransparent: true, symbol: cur.tv, showIntervalTabs: true, displayMode: 'single', locale: 'zh_TW', colorTheme: D.theme});
   w.append(s); el.append(w);
 }
-function paint() { $('an').innerHTML = anHTML(); if ($('again')) $('again').onclick = () => analyze(cur); }
+function paint() { const o = [...document.querySelectorAll('.k8[open]')].map(x => x.dataset.tf); $('an').innerHTML = anHTML(); o.forEach(t => document.querySelector(`.k8[data-tf=${t}]`)?.setAttribute('open', '')); if ($('again')) $('again').onclick = () => analyze(cur); }
 async function analyze(n) {
   AN = {title: '分析中…', msg: '正在讀取日線和 4 小時 K 線。'}; paint();
   try {
