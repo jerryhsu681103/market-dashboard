@@ -1,0 +1,60 @@
+name: signal-monitor
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"     # 每 10 分鐘；GitHub 忙碌時可能延後
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "btc-signal/monitor.txt"
+      - "btc-signal/tools/monitor.mjs"
+      - ".github/workflows/signal-monitor.yml"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: signal-monitor
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 讀取上次狀態，並判斷是否為美股時段
+        run: |
+          mkdir -p /tmp/m
+          if git fetch -q --depth=1 origin monitor-state; then git show FETCH_HEAD:state.json > /tmp/m/state.json; fi
+          H=$(date -u +%-H); D=$(date -u +%u); S=0
+          if [ "$D" -le 5 ] && [ "$H" -ge 13 ] && [ "$H" -le 21 ]; then S=1; fi
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then S=1; fi
+          echo "STOCKS=$S" >> "$GITHUB_ENV"
+      - name: 抓股票 K 線
+        if: env.STOCKS == '1'
+        run: |
+          pip install -q yfinance pandas
+          grep -v USDT btc-signal/monitor.txt > /tmp/list.txt
+          python btc-signal/tools/build_kdata.py /tmp/k /tmp/list.txt || true
+      - name: 判斷訊號並通知
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          mkdir -p /tmp/k
+          node btc-signal/tools/monitor.mjs /tmp/k /tmp/m/state.json
+      - name: 儲存狀態
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/m && rm -rf .git && git init -q -b monitor-state
+          git config user.name "signal-bot" && git config user.email "actions@users.noreply.github.com"
+          git add state.json && git commit -q -m "state"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" monitor-state

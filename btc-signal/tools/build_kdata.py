@@ -25,7 +25,7 @@ def one(sym):
     t = yf.Ticker(sym); kw = dict(auto_adjust=False, actions=False)     # 價格已還原分割，不還原股息
     d = t.history(period="2y", interval="1d", **kw).dropna(subset=["Close"])
     h = t.history(period="1y", interval="60m", prepost=False, **kw).dropna(subset=["Close"])
-    if len(d) < 60 or len(h) < 120:
+    if len(d) < 35 or len(h) < 140:
         raise ValueError(f"資料不足 d={len(d)} h={len(h)}")
     now = pd.Timestamp.now(tz=d.index.tz)
     end = CLOSE.get(sym.rsplit(".", 1)[-1] if "." in sym else "", 16.0)
@@ -33,7 +33,7 @@ def one(sym):
     return {"sym": sym, "at": int(time.time()), "closed": bool(closed), "d": rows(d.tail(400)), "h": rows(four_hour(h).tail(600))}
 
 
-syms = [s.split("#")[0].strip().upper() for s in (HERE / "watchlist.txt").read_text("utf-8").splitlines()]
+syms = [s.split("#")[0].strip().upper() for s in (pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "watchlist.txt").read_text("utf-8").splitlines()]
 syms = list(dict.fromkeys(s for s in syms if s)); ok = []
 for s in syms:
     for k in range(3):

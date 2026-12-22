@@ -1,0 +1,13 @@
+# 監控清單：一行一個。股票用 Yahoo 代號；加密貨幣用幣安現貨代號（以 USDT 結尾）
+BE
+SOXX
+NVDA
+TSM
+SPCX
+TSLA
+MU
+SNDK
+QQQ
+BTCUSDT
+SKHY
+GOOG
