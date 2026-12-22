@@ -282,7 +282,7 @@ function parse(raw, mkt) {
   if (m === 'TW' || m === 'TWO') return {m, code: c, tv: (m === 'TW' ? 'TWSE:' : 'TPEX:') + c, name: `${c} 台股`, y: c + (m === 'TW' ? '.TW' : '.TWO')};
   return {m: 'US', code: c, tv: c, name: `${c} 美股`, y: c.replace('.', '-'), ...fu(c, 'US', 2)};
 }
-let cur = null;
+let cur = null, AN = null;
 function tv(el, interval) {
   el.textContent = '';
   const w = document.createElement('div'); w.className = 'tradingview-widget-container'; w.style.cssText = 'height:100%;width:100%';
@@ -358,17 +358,23 @@ function past(h, d) {      // 同一套中線規則走一遍歷史：先到止�
 function study(B) {
   const {d, h} = B, dc = d.map(x => x.c), hc = h.map(x => x.c), E = hc.at(-1), dD = trend(dc), d4 = trend(hc), [lo, hi] = range(h, h.length - 1);
   const amp = Math.max(...d.slice(-3).map(x => (x.h - x.l) / x.o * 100)), v = B.vol, lv = v.at(-1), vr = lv.v / (avg(v.map(x => x.v), 20, v.length - 1) || Infinity), vd = Math.sign(lv.c - lv.o);
-  const A = {E: round(E), lo: round(lo), hi: round(hi), amp: +amp.toFixed(1), dD, d4, vr, vd, rsi: rsi(hc), dMA: avg(dc, 25), hMA: avg(hc, 25), k: candle(h.at(-3), h.at(-2)), hist: past(h, d), B};
+  const A = {E: round(E), lo: round(lo), hi: round(hi), amp: +amp.toFixed(1), dD, d4, vr, vd, rsi: rsi(hc), dMA: avg(dc, 25), hMA: avg(hc, 25), k: candle(h.at(-3), h.at(-2)), hist: past(h, d), B, dS: avg(dc, 25) - avg(dc, 25, dc.length - 5), hS: avg(hc, 25) - avg(hc, 25, hc.length - 5)};
   const both = dD && dD === d4, m = both ? midPlan(E, lo, hi, d4) : null;
   A.dir = d4 || dD || 1; A.type = 'mid';
-  if (both && m.lev >= 5) { A.act = 1; A.title = `中線做${word(d4)}`; A.say = `日線和 4 小時都偏${word(d4)}，止損距離 ${pc(m.dist)}，在可用範圍內。`; }
+  const H = A.hist;
+  if (both && m.lev >= 5 && H.n && H.avg < 0) { A.act = 0; A.title = '觀望，不開倉';
+    A.say = `日線和 4 小時都偏${word(d4)}，但同一套規則在這檔過去 ${H.n} 次只有 ${H.win} 次先到止盈，平均每次虧掉一份的 ${pc(-H.avg, 0)}，沒有優勢。`; A.turn = '這檔的過去驗證要轉為正數，才會再給開倉建議。'; }
+  else if (both && m.lev >= 5) { A.act = 1; A.title = `中線做${word(d4)}`; A.say = `日線和 4 小時都偏${word(d4)}，止損距離 ${pc(m.dist)}，在可用範圍內。`; }
   else if (both) { A.act = 0; A.title = '先等，不追'; const w = d4 > 0 ? lo / .84 : hi / 1.16;
-    A.say = m.dist <= 0 ? `方向偏${word(d4)}，但價格已越過近 20 根的${d4 > 0 ? '低點' : '高點'}，沒有合理的止損位置。` : `日線和 4 小時都偏${word(d4)}，但離${d4 > 0 ? '前低' : '前高'}有 ${pc(m.dist)}，止損太遠，槓桿用不到 5 倍。等價格${d4 > 0 ? '回到' : '彈到'} ${P(round(w))} 附近再看。`; }
+    A.say = m.dist <= 0 ? `方向偏${word(d4)}，但價格已越過近 20 根的${d4 > 0 ? '低點' : '高點'}，沒有合理的止損位置。` : `日線和 4 小時都偏${word(d4)}，但離${d4 > 0 ? '前低' : '前高'}有 ${pc(m.dist)}，止損太遠，槓桿用不到 5 倍。等價格${d4 > 0 ? '回到' : '彈到'} ${P(round(w))} 附近再看。`;
+    A.turn = m.dist <= 0 ? '等價格重新站穩、走出新的前高前低。' : `價格${d4 > 0 ? '回到' : '彈到'} ${P(round(w))} 附近，止損距離就會縮到可用範圍。`;
+    if (H.n && H.avg < 0) A.turn += `不過這檔過去驗證平均是虧損（${pc(H.avg, 0)}），到價也不會給開倉建議。`; }
   else if (d4 && vr >= 1.5 && vd === d4) { A.act = 1; A.type = 'short'; A.title = `短線做${word(d4)}`; A.say = `日線${dD ? '偏' + word(dD) : '方向不明'}，中線不開；但 4 小時偏${word(d4)}，最近一根${B.volName}放量 ${vr.toFixed(1)} 倍順勢延續，只能做 24 小時內的短線。`; }
-  else { A.act = 0; A.title = '觀望，不開倉'; A.say = !dD && !d4 ? '日線和 4 小時都沒有明確方向。' : dD && d4 ? `日線偏${word(dD)}、4 小時偏${word(d4)}，兩個方向打架。` : `${dD ? '日線偏' + word(dD) + '，4 小時' : '4 小時偏' + word(d4) + '，日線'}還沒有方向，沒有共識。`; }
+  else { A.act = 0; A.title = '觀望，不開倉'; A.say = !dD && !d4 ? '日線和 4 小時都沒有明確方向。' : dD && d4 ? `日線偏${word(dD)}、4 小時偏${word(d4)}，兩個方向打架。` : `${dD ? '日線偏' + word(dD) + '，4 小時' : '4 小時偏' + word(d4) + '，日線'}還沒有方向，沒有共識。`;
+    const need = (nm, x, ma, sl) => { const a = []; if ((E - ma) * x <= 0) a.push(`收盤${x > 0 ? '站上' : '跌破'} ${P(round(ma))}`); if (sl * x <= 0) a.push(` 25 均線轉${x > 0 ? '升' : '降'}`); return `${nm}${a.join('，且')}`; };
+    A.turn = dD && d4 ? '等日線和 4 小時轉成同一個方向。' : dD ? need('4 小時', dD, A.hMA, A.hS) + `，就和日線同樣偏${word(dD)}。` : d4 ? need('日線', d4, A.dMA, A.dS) + `，就和 4 小時同樣偏${word(d4)}。` : '等日線和 4 小時都走出方向。'; }
   return A;
 }
-let AN = null;
 function anHTML() {
   const A = AN; if (!A) return '';
   if (A.msg) return `<div class="ah"><b>${esc(A.title)}</b><p>${A.msg}</p></div>${A.gauge ? '<div class="gauge" id="gauge"></div>' : ''}`;
@@ -380,7 +386,7 @@ function anHTML() {
   if (A.type === 'mid' && A.act && A.vr < .7) warn.push(`最近一根${B.volName}量只有均量的 ${A.vr.toFixed(1)} 倍，動能不足`);
   if (old > 5) warn.push(`最後一根 K 線是 ${when(B.h.at(-1).t)}，數據偏舊`);
   const H = A.hist, turn = A.act ? `跌破止損就作廢；${A.type === 'mid' ? '日線或 4 小時' : '4 小時'}收盤${A.dir > 0 ? '跌破' : '站上'} 25 均線，方向也不再成立。`.replace('跌破止損', A.dir > 0 ? '跌破止損' : '漲過止損')
-    : `做多要等日線收在 ${P(round(A.dMA))} 上方、4 小時收在 ${P(round(A.hMA))} 上方，且均線轉升；做空則相反。`;
+    : A.turn;
   return `<div class="ah ${A.act ? c : ''}"><span>目前建議</span><b>${A.title}</b><p>${esc(A.say)}</p></div>
   ${A.act ? `<div class="af n"><div>進場<b>${P(F.E)}</b></div><div>止損<b class="dn">${P(F.S)}</b></div><div>止盈<b class="up">${P(F.TP)}</b></div><div>槓桿<b>${F.L ?? '—'} 倍</b></div><div>止損虧<b>${U(K.loss)}</b></div><div>止盈賺<b>${U(K.win)}</b></div></div>` : ''}
   <dl class="al n"><dt>日線</dt><dd>${side(A.dD, A.dMA, A.E)}</dd><dt>4 小時</dt><dd>${side(A.d4, A.hMA, A.E)}；RSI ${A.rsi.toFixed(0)}</dd>
@@ -452,6 +458,11 @@ function check() {
   if (amp == null) add('w', '近日振幅', '還沒填。振幅超過 10% 時，槓桿上限是 10 倍');
   if (sd != null && L >= 1) { hard(sd < 90 / L, '止損比爆倉先到', `${L} 倍約可承受反向 ${pc(100 / L)}，止損在 ${pc(sd, 2)}`);
     soft(sd * L <= 80.5, '單筆虧損不過八成', `打到止損約虧這一份的 ${pc(sd * L, 0)}`); }
+  const A = AN && AN.hist ? AN : null;
+  if (type === 'short') add('w', '過去驗證', '短線規則還沒做過歷史驗證');
+  else if (!A || !A.hist.n) add('w', '過去驗證', '這個代號沒有歷史驗證結果');
+  else { const H = A.hist, t = `過去 ${H.n} 次，先到止盈 ${H.win} 次，平均每次${H.avg < 0 ? '虧' : '賺'}一份的 ${pc(Math.abs(H.avg), 0)}`;
+    if (H.avg < 0) add('x', '過去驗證沒有優勢', t); else add(H.n < 20 ? 'w' : 'y', '過去驗證', t + (H.n < 20 ? '。次數太少，只能參考' : '')); }
   if (D.pos.length) add('w', '已有持倉', `目前有 ${D.pos.length} 筆持倉，這筆會再動用一份`);
   if (a.lose >= 3) add('w', '連續虧損', `已連虧 ${a.lose} 筆，先檢討模式再開`);
   const bad = C.filter(c => c.s === 'x'), no = part && L >= 1 ? part * L : null;
