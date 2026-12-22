@@ -53,6 +53,7 @@ main{max-width:1560px;margin:0 auto;padding:16px 20px 60px}
 .af div{padding:9px 18px} .af b{display:block;font-size:18px;color:var(--ink)} .af b.up{color:var(--up)} .af b.dn{color:var(--dn)}
 .al{display:grid;grid-template-columns:88px 1fr;gap:6px 12px;padding:12px 18px;font-size:14.5px} .al dt{color:var(--soft)} .al dd{margin:0}
 .k8{border-top:1px solid var(--line);padding:9px 0} .k8 summary{cursor:pointer;font-weight:600;font-size:14.5px} .k8 .tw{margin-top:8px;max-height:420px;overflow:auto} .k8 th,.k8 td{padding:7px 8px}
+.mon{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin-bottom:12px} .mon summary{cursor:pointer;font-weight:700} .mon .tw{margin-top:10px;overflow:auto} .mon th,.mon td{padding:6px 10px;white-space:nowrap} .lk{background:none;border:0;padding:0;color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .chart{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .chart h3{font-size:14px;padding:8px 12px;border-bottom:1px solid var(--line)}
 .tv{height:430px}
@@ -161,6 +162,7 @@ footer{font-size:13px;color:var(--faint);max-width:1560px;margin:0 auto;padding:
     <label class="ck"><input type="checkbox" id="pure">只看 K 線（不放指標）</label>
   </div>
   <div class="msg" id="symMsg" role="status"></div>
+  <details class="mon" id="mon" hidden><summary id="monSum"></summary><div class="tw"><table><thead><tr><th class="l">代號</th><th class="l">建議</th><th>現價</th><th class="l">4 小時型態</th><th class="l">日線型態</th><th>往後 5 根 4 小時區間</th><th>更新</th></tr></thead><tbody id="monRows"></tbody></table></div><p class="tip">美股盤前到收盤每 5 分鐘更新，休市時停在最後一次；比特幣在開著網頁時直接向幣安更新。型態後面的百分比是過去同型態下一根上漲的比例。點代號可載入圖表。</p></details>
   <section class="an" id="an" aria-live="polite"></section>
   <div class="seg ctabs" id="ctabs"><button data-c="d" class="on">日線</button><button data-c="4">4 小時</button></div>
   <div class="charts" id="charts" data-show="d">
@@ -323,8 +325,21 @@ async function bars(n) {
   if (!n.y) { const e = new Error('none'); e.none = 1; throw e; }
   const r = await fetch(KBASE + encodeURIComponent(n.y) + '.json?t=' + Math.floor(Date.now() / 3e5), {signal: AbortSignal.timeout(9000)});
   if (r.status === 404) { const e = new Error('404'); e.none = 1; throw e; } if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json(), f = a => a.map(x => ({t: x[0] * 1000, o: x[1], h: x[2], l: x[3], c: x[4], v: x[5]})), d = f(j.d);
+  const j = patch(await r.json(), (LV ?? await getLive())?.tail?.[n.y]), f = a => a.map(x => ({t: x[0] * 1000, o: x[1], h: x[2], l: x[3], c: x[4], v: x[5]})), d = f(j.d);
   return {d, h: f(j.h), src: 'Yahoo K 線', at: j.at * 1000, live: false, closed: j.closed, stat: 's', vol: j.closed ? d : d.slice(0, -1), volName: '日 K '};
+}
+
+/* 監控程式每 5 分鐘寫一次 live.json：12 檔的判斷，加上最近幾根 K 線 */
+const LIVE = ['https://api.github.com/repos/jerryhsu681103/market-dashboard/contents/live.json?ref=live', 'https://raw.githubusercontent.com/jerryhsu681103/market-dashboard/live/live.json?t='];
+let LV = null;
+async function getLive() {
+  for (const [i, u] of LIVE.entries()) try { const r = await fetch(i ? u + Math.floor(Date.now() / 6e4) : u, {headers: i ? {} : {Accept: 'application/vnd.github.raw+json'}, signal: AbortSignal.timeout(8000)}); if (!r.ok) continue; const j = await r.json(); if (Array.isArray(j.rows)) { if (!LV || j.at >= LV.at) LV = j; return LV; } } catch (e) {}
+  return LV;
+}
+function patch(j, t) {      // 用最近幾根更新整份 K 線；接不上或價格對不起來（例如剛分割）就不用
+  if (!t || t.at <= j.at) return j; const o = {...j, at: t.at, closed: t.closed};
+  for (const k of ['d', 'h']) { const a = t[k][0], b = a && j[k].find(x => x[0] === a[0]); if (!b || Math.abs(b[4] / a[4] - 1) > .01) return j; o[k] = j[k].filter(x => x[0] < a[0]).concat(t[k]); }
+  return o;
 }
 
 /* ---------- 分析 ---------- */
@@ -399,9 +414,15 @@ function study(B) {
 const k8End = (B, tf) => B[tf].length - (B.closed ? 1 : 2);      // 最近一根已收盤的 K 線
 const k8Bias = (B, tf, k) => B.stat !== 'c' ? 0 : (x => x >= 3 ? 1 : x <= -3 ? -1 : 0)(K8.c[tf].t[k][1] - K8.c[tf].b);      // 股票在樣本外測試沒有方向性，不給方向
 const k8All = (B, tf) => (B.k8 ??= {})[tf] ??= k8(B[tf]);
+function k8Sum(B, tf) {      // 最近一根已收盤 K 線的型態摘要
+  const i = k8End(B, tf), x = k8All(B, tf)[i], c = B[tf][i].c, T = K8[B.stat][tf];
+  return {name: x.name, pos: x.pos, vr: x.vr, n: T.t[x.k][0], up: Math.round(T.t[x.k][1]), bias: k8Bias(B, tf, x.k), lo: round(c - T.r[1] * x.atr), hi: round(c + T.r[0] * x.atr)};
+}
+const k8In = (B, S) => { const z = k8Sum(B, 'h'); return S > z.lo && S < z.hi; };      // 止損是否落在往後 5 根 4 小時的正常波動內
+const k8Way = b => b > 0 ? '略偏漲' : b < 0 ? '略偏跌' : '沒有方向';
 function k8Line(B, tf) {
-  const i = k8End(B, tf), x = k8All(B, tf)[i], c = B[tf][i].c, T = K8[B.stat][tf], [n, p1] = T.t[x.k], b = k8Bias(B, tf, x.k);
-  return `<b>${tf === 'd' ? '日線' : '4 小時'}：${x.name}</b>，${x.pos}${x.vr == null ? '' : `、量比 ${x.vr.toFixed(1)}`}。過去 ${n.toLocaleString('en-US')} 次，下一根上漲 ${Math.round(p1)}%（${b > 0 ? '略偏漲' : b < 0 ? '略偏跌' : '沒有方向'}）；往後 5 根約三分之二機率落在 ${P(round(c - T.r[1] * x.atr))}–${P(round(c + T.r[0] * x.atr))}`;
+  const x = k8Sum(B, tf);
+  return `<b>${tf === 'd' ? '日線' : '4 小時'}：${x.name}</b>，${x.pos}${x.vr == null ? '' : `、量比 ${x.vr.toFixed(1)}`}。過去 ${x.n.toLocaleString('en-US')} 次，下一根上漲 ${x.up}%（${k8Way(x.bias)}）；往後 5 根約三分之二機率落在 ${P(x.lo)}–${P(x.hi)}`;
 }
 function k8Table(B, tf) {
   const e = k8End(B, tf), a = k8All(B, tf), b = B[tf], T = K8[B.stat][tf], L = []; let hit = 0, tot = 0;
@@ -417,6 +438,7 @@ function anHTML() {
   if (A.act && (A.dir > 0 ? A.rsi > 72 : A.rsi < 28)) warn.push(`4 小時 RSI ${A.rsi.toFixed(0)}，短線${A.dir > 0 ? '漲' : '跌'}多了，容易先${A.dir > 0 ? '回檔' : '反彈'}`);
   if (A.amp > 10) warn.push(`近 3 日最大振幅 ${pc(A.amp)}，波動大，槓桿不超過 10 倍`);
   if (A.type === 'mid' && A.act && A.vr < .7) warn.push(`最近一根${B.volName}量只有均量的 ${A.vr.toFixed(1)} 倍，動能不足`);
+  if (A.act && F.S > 0 && k8In(B, F.S)) warn.push('止損在往後 5 根 4 小時的正常波動範圍內，較容易先被掃到');
   if (old > 5) warn.push(`最後一根 K 線是 ${when(B.h.at(-1).t)}，數據偏舊`);
   const H = A.hist, turn = A.act ? `跌破止損就作廢；${A.type === 'mid' ? '日線或 4 小時' : '4 小時'}收盤${A.dir > 0 ? '跌破' : '站上'} 25 均線，方向也不再成立。`.replace('跌破止損', A.dir > 0 ? '跌破止損' : '漲過止損')
     : A.turn;
@@ -437,18 +459,37 @@ function gauge() {
   w.append(s); el.append(w);
 }
 function paint() { const o = [...document.querySelectorAll('.k8[open]')].map(x => x.dataset.tf); $('an').innerHTML = anHTML(); o.forEach(t => document.querySelector(`.k8[data-tf=${t}]`)?.setAttribute('open', '')); if ($('again')) $('again').onclick = () => analyze(cur); }
-async function analyze(n) {
-  AN = {title: '分析中…', msg: '正在讀取日線和 4 小時 K 線。'}; paint();
+const snap = () => JSON.stringify(['E', 'lo', 'hi', 'amp', 'S', 'TP', 'L', 'dD', 'd4', 'dir', 'type', 'ss'].map(k => F[k])); let auto = '', last = 0;
+async function analyze(n, quiet) {      // quiet：每 5 分鐘自動重算；自己改過的欄位不覆蓋
+  if (!quiet) { AN = {title: '分析中…', msg: '正在讀取日線和 4 小時 K 線。'}; paint(); }
+  last = Date.now();
   try {
     const B = await bars(n); if (cur !== n) return;
     if (B.d.length < 35 || B.h.length < 35) throw Object.assign(new Error('short'), {few: 1});
-    const A = study(B); for (const k of ['E', 'lo', 'hi', 'amp', 'dD', 'd4', 'dir', 'type']) F[k] = A[k];
-    F.S = F.TP = F.L = null; $('fillMsg').textContent = A.act ? fill() : ''; F.auto = `已依${B.src}帶入（${when(B.at)}），可對照圖表修改。`; AN = A; sync(); render();
-  } catch (e) { if (cur !== n) return; F.auto = '';
+    const A = study(B); if (quiet && (snap() !== auto || NUM.some(k => document.activeElement === $(k)))) { AN = A; render(); return; }
+    for (const k of ['E', 'lo', 'hi', 'amp', 'dD', 'd4', 'dir', 'type']) F[k] = A[k];
+    F.S = F.TP = F.L = null; $('fillMsg').textContent = A.act ? fill() : ''; F.auto = `已依${B.src}帶入（${when(B.at)}），可對照圖表修改。`; AN = A; auto = snap(); sync(); render();
+  } catch (e) { if (cur !== n || quiet) return; F.auto = '';
     AN = e.none && n.m !== 'BN' ? {title: '這個代號還沒有自動分析', gauge: 1, msg: n.y ? `下方是 TradingView 的技術評等，供參考，不含交易紀律。想要完整建議，請把 <b>${esc(n.y)}</b> 加進<a href="${LIST}" target="_blank">分析清單</a>，幾分鐘後重新載入。` : '下方是 TradingView 的技術評等，供參考。請看圖自行填寫方向和價位。'}
       : {title: '讀不到 K 線', gauge: 1, msg: e.few ? 'K 線數量太少，無法判斷。' : n.m === 'BN' ? '幣安沒有回應，或沒有這個合約。請確認代號，或看圖手動填寫。' : '數據來源沒有回應，請稍後再試，或看圖手動填寫。'};
     render(); gauge(); }
 }
+
+/* ---------- 監控總覽 ---------- */
+function paintLive() {
+  if (!LV) return; const R = [...LV.rows].sort((a, b) => b.act - a.act), k = f => R.filter(f).length, pt = x => x ? `${esc(x.name)} <span class="${x.bias > 0 ? 'up' : x.bias < 0 ? 'dn' : ''}">${x.up}%</span>` : '—';
+  $('monSum').textContent = `監控 ${R.length} 檔：做多 ${k(x => x.act && x.dir > 0)}、做空 ${k(x => x.act && x.dir < 0)}、不開倉 ${k(x => !x.act)}（${when(Math.max(...R.map(x => x.at)))} 更新）`;
+  $('monRows').innerHTML = R.map(x => `<tr class="n"><td class="l"><button class="lk" data-s="${esc(x.s)}">${esc(x.s.replace(/USDT$/, ''))}</button></td><td class="l ${x.act ? x.dir > 0 ? 'up' : 'dn' : ''}">${esc(x.title)}</td><td>${P(x.c)}</td><td class="l">${pt(x.h)}</td><td class="l">${pt(x.d)}</td><td>${x.h ? `${P(x.h.lo)}–${P(x.h.hi)}` : '—'}</td><td>${when(x.at)}</td></tr>`).join('');
+  $('mon').hidden = false;
+}
+const liveRow = (s, A) => ({s, at: Date.now(), c: round(A.E), title: A.title, act: A.act, dir: A.dir, type: A.type, d: k8Sum(A.B, 'd'), h: k8Sum(A.B, 'h')});
+async function refresh(first) {
+  if (document.hidden) return; last = Date.now(); await getLive(); paintLive();
+  for (const x of LV?.rows ?? []) if (/USDT$/.test(x.s)) try { Object.assign(x, liveRow(x.s, study(await bars(parse(x.s, 'BN'))))); paintLive(); } catch (e) {}
+  if (!first && cur && AN?.hist) await analyze(cur, true);
+}
+setInterval(() => { if (Date.now() - last > 29e4) refresh(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 29e4) refresh(); });
 
 /* ---------- 依紀律帶入 ---------- */
 function fill() {
@@ -640,6 +681,9 @@ const theme = () => { document.documentElement.dataset.theme = D.theme; $('theme
 $('theme').onclick = () => { D.theme = D.theme === 'dark' ? 'light' : 'dark'; theme(); save(); drawCharts(); if ($('gauge')) { $('gauge').textContent = ''; gauge(); } };
 if (!D.theme) D.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 const jump = decodeURIComponent(location.hash.slice(1)).toUpperCase(), go = /^[A-Z0-9.\-:]{1,20}$/.test(jump) && jump !== F.code;      // 從通知點進來：#代號
+$('mon').open = D.mon ?? innerWidth > 760; $('mon').ontoggle = () => { D.mon = $('mon').open; save(); };
+$('monRows').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; $('code').value = b.dataset.s; $('mkt').value = 'auto'; loadSym(true); $('an').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+refresh(true);
 theme(); $('code').value = go ? jump : F.code; $('mkt').value = go ? 'auto' : F.mkt; sync(); loadSym(go); if (D.pos.length) tick();
 if (!saveOk) $('symMsg').textContent += ' 這個瀏覽器不允許儲存，關掉頁面後紀錄會消失。';
 })();
