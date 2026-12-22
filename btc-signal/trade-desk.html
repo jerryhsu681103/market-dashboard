@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合約交易紀律台</title>
+<style>
+:root{
+  --bg:#e9edec; --card:#fbfcfb; --sunk:#f0f3f2; --line:#cfd8d5; --ink:#13211d; --soft:#51635d; --faint:#74857f;
+  --brand:#0d5550; --on:#ffffff; --up:#0b7a4b; --dn:#bd2c3a; --upbg:#dcefe4; --dnbg:#f8e0e1; --warn:#8a5a00; --warnbg:#f7ebcf;
+}
+[data-theme=dark]{
+  --bg:#0e1514; --card:#161f1d; --sunk:#1d2826; --line:#2f3d39; --ink:#e7eeeb; --soft:#a6b6b0; --faint:#83958e;
+  --brand:#5cc2b4; --on:#07211d; --up:#4fcf92; --dn:#ff7f88; --upbg:#143527; --dnbg:#40191d; --warn:#eabf61; --warnbg:#3a2e12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.n{font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+a{color:var(--brand)}
+[hidden]{display:none!important}
+
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font-size:18px;font-weight:700}
+nav{display:flex;gap:2px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:7px 12px;color:var(--soft);font-weight:600}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--brand)}
+.sp{flex:1}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-block;line-height:1.5}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 10px;font-size:13px}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0;font-size:16px}
+input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--brand)}
+
+main{max-width:1560px;margin:0 auto;padding:16px 20px 60px}
+.sym{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.sym form{display:flex;gap:8px;flex-wrap:wrap}
+.sym #code{width:190px;font-size:20px;font-weight:700;text-transform:uppercase;padding:6px 12px}
+.sym #mkt{width:150px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ck{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--soft)}
+.msg{font-size:14px;color:var(--soft);min-height:1.6em;margin-bottom:8px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chart h3{font-size:14px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tv{height:430px}
+.tvmsg{padding:24px;color:var(--soft)}
+.seg.ctabs{display:none}
+
+.open{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:16px;align-items:start}
+.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+.step h2{font-size:17px;margin-bottom:2px}
+.why{font-size:13.5px;color:var(--soft);margin-bottom:12px}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px 14px}
+.fs label,.fd{display:block;font-size:13.5px;color:var(--soft)}
+.fs input,.fs select{margin-top:3px;color:var(--ink)}
+.seg{display:flex;margin-top:3px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);padding:8px 6px;color:var(--soft);font-weight:600;font-size:15px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--brand);color:var(--on)}
+.tip{font-size:13px;color:var(--faint);margin-top:8px}
+
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:8px;position:sticky;top:12px;overflow:hidden}
+.vd{padding:16px 18px;border-bottom:1px solid var(--line)}
+.vd b{display:block;font-size:27px;line-height:1.3}
+.vd.ok{background:var(--upbg);color:var(--up)} .vd.no{background:var(--dnbg);color:var(--dn)}
+.vd span{font-size:14px;color:var(--ink)}
+.q{padding:11px 18px;border-bottom:1px dashed var(--line)}
+.q h3{font-size:13.5px;color:var(--soft);font-weight:600}
+.q p{font-size:17px;font-weight:700}
+.q small{font-size:13.5px;color:var(--soft);display:block;font-weight:400}
+.act{padding:14px 18px;display:grid;gap:8px}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.chk li:first-child{border-top:0}
+.st{font-size:12.5px;font-weight:700;border-radius:4px;text-align:center;height:22px;line-height:22px}
+.st.y{background:var(--upbg);color:var(--up)} .st.x{background:var(--dnbg);color:var(--dn)} .st.w{background:var(--warnbg);color:var(--warn)}
+.chk small{color:var(--soft);display:block;font-size:13.5px}
+.up{color:var(--up)} .dn{color:var(--dn)}
+
+.pos{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.pos .hd{padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;border-bottom:1px solid var(--line)}
+.pos .hd b{font-size:20px}
+.order{padding:14px 18px;font-size:18px;font-weight:700;background:var(--sunk);border-bottom:1px solid var(--line)}
+.order small{display:block;font-size:14px;font-weight:400}
+.order.go{background:var(--dnbg);color:var(--dn)} .order.good{background:var(--upbg);color:var(--up)}
+.order small{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px 26px;padding:16px 18px}
+.cols h3{font-size:15px;margin-bottom:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14.5px}
+.kv dt{color:var(--soft)} .kv dd{margin:0;text-align:right;font-weight:600}
+dl{margin:0}
+.track{position:relative;height:10px;border-radius:5px;background:var(--sunk);border:1px solid var(--line);margin:28px 0 34px}
+.track i{position:absolute;top:-5px;width:3px;height:18px;background:var(--faint);transform:translateX(-50%)}
+.track i.now{width:12px;height:12px;top:-2px;border-radius:50%;background:var(--brand)}
+.track em{position:absolute;font-style:normal;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.hold{display:grid;gap:7px;font-size:14.5px}
+.hold label{display:flex;gap:9px;align-items:start}
+.hold input{margin-top:3px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:34px 20px;text-align:center;color:var(--soft)}
+.acct{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.acct div{background:var(--card);padding:11px 16px;font-size:13.5px;color:var(--soft)}
+.acct b{display:block;font-size:20px;color:var(--ink)}
+.note{padding:11px 16px;border-radius:8px;margin-bottom:10px;background:var(--warnbg);color:var(--warn);font-weight:600}
+.note.ok{background:var(--upbg);color:var(--up)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--soft);font-weight:600}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+footer{font-size:13px;color:var(--faint);max-width:1560px;margin:0 auto;padding:0 20px 40px}
+
+@media (max-width:1100px){.open{grid-template-columns:minmax(0,1fr)}.ticket{position:static}}
+@media (max-width:760px){
+  header,main{padding-left:14px;padding-right:14px} header .sp{display:none}
+  .charts{grid-template-columns:minmax(0,1fr)} .seg.ctabs{display:flex;margin-bottom:8px}
+  .charts[data-show=d] .c4,.charts[data-show="4"] .cd{display:none}
+  .tv{height:380px} .fs{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))} .sym form{width:100%} .sym #code{flex:1 1 130px;width:auto} .sym #mkt{flex:1 1 120px;width:auto}
+}
+@media (pointer:coarse){.deskonly{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>合約交易紀律台</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="open" aria-selected="true">開倉</button>
+    <button role="tab" data-tab="pos" aria-selected="false">持倉 <span id="nPos"></span></button>
+    <button role="tab" data-tab="log" aria-selected="false">帳戶與日誌</button>
+  </nav>
+  <div class="sp"></div>
+  <button class="btn sm" id="theme">深色</button>
+</header>
+
+<main>
+<section id="t-open">
+  <div class="sym">
+    <form id="symForm">
+      <input id="code" aria-label="代號" placeholder="SOXX" autocomplete="off" spellcheck="false">
+      <select id="mkt" aria-label="市場">
+        <option value="auto">自動判斷</option><option value="US">美股</option><option value="HK">港股</option><option value="TW">台股</option>
+        <option value="SH">滬股</option><option value="SZ">深股</option><option value="BN">幣安合約</option>
+      </select>
+      <button class="btn pri">載入圖表</button>
+    </form>
+    <a class="btn" id="fWeb" target="futu">在富途牛牛開啟</a>
+    <a class="btn deskonly" id="fApp">開啟牛牛桌面版</a>
+    <label class="ck"><input type="checkbox" id="sync">換代號時，富途視窗一起換</label>
+    <label class="ck"><input type="checkbox" id="pure">只看 K 線（不放指標）</label>
+  </div>
+  <div class="msg" id="symMsg" role="status"></div>
+  <div class="seg ctabs" id="ctabs"><button data-c="d" class="on">日線</button><button data-c="4">4 小時</button></div>
+  <div class="charts" id="charts" data-show="d">
+    <div class="chart cd"><h3>日線：看大方向</h3><div class="tv" id="tvD"></div></div>
+    <div class="chart c4"><h3>4 小時：看延續與前高前低</h3><div class="tv" id="tv4"></div></div>
+  </div>
+
+  <div class="open">
+    <div>
+      <div class="step">
+        <h2>1. 分倉</h2>
+        <p class="why">總本金分 5–10 份，每次只動用一份。看錯了，最多只死這一份。</p>
+        <div class="fs">
+          <label>總本金（USDT）<input type="number" inputmode="decimal" id="total" min="0"></label>
+          <label>分成幾份<select id="parts"><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+          <div class="fd">每份金額<p class="n" id="partOut" style="font-size:21px;font-weight:700;color:var(--ink)"></p></div>
+        </div>
+      </div>
+      <div class="step">
+        <h2>2. 看圖定方向</h2>
+        <p class="why">先看日線，再看 4 小時。中線單要兩個同方向才開；短線單以順著 4 小時方向為優先。</p>
+        <div class="fs">
+          <div class="fd">單型<div class="seg" data-k="type"><button data-v="mid">中線</button><button data-v="short">短線 24h</button></div></div>
+          <div class="fd">日線方向<div class="seg" data-k="dD"><button data-v="1">多</button><button data-v="0">不明</button><button data-v="-1">空</button></div></div>
+          <div class="fd">4 小時方向<div class="seg" data-k="d4"><button data-v="1">多</button><button data-v="0">不明</button><button data-v="-1">空</button></div></div>
+          <div class="fd">我要<div class="seg" data-k="dir"><button data-v="1">做多</button><button data-v="-1">做空</button></div></div>
+        </div>
+        <p class="tip" id="autoTip"></p>
+      </div>
+      <div class="step">
+        <h2>3. 填價位</h2>
+        <p class="why">從圖上讀出這幾個數字，按「依紀律帶入」就會算出止損、止盈和槓桿，之後仍可修改。</p>
+        <div class="fs">
+          <label>進場價<input type="number" inputmode="decimal" step="any" id="E"></label>
+          <label>前低<input type="number" inputmode="decimal" step="any" id="lo"></label>
+          <label>前高<input type="number" inputmode="decimal" step="any" id="hi"></label>
+          <label>近 3 日最大振幅 %<input type="number" inputmode="decimal" step="any" id="amp"></label>
+        </div>
+        <div class="row" style="margin:14px 0"><button class="btn pri" id="fill">依紀律帶入</button><span class="tip" id="fillMsg" style="margin:0"></span></div>
+        <div class="fs">
+          <label>止損價<input type="number" inputmode="decimal" step="any" id="S"></label>
+          <label>止盈價<input type="number" inputmode="decimal" step="any" id="TP"></label>
+          <label>槓桿（倍）<input type="number" inputmode="decimal" id="L" min="1" step="1"></label>
+          <label>短線止損上限 %<input type="number" inputmode="decimal" step="0.1" id="ss"></label>
+        </div>
+        <p class="tip">原文的短線止損是「3 個點以內」，沒有說明單位，這裡以價格 3% 計算。</p>
+      </div>
+      <div class="step">
+        <h2>4. 紀律檢查</h2>
+        <p class="why">有一條「不符」就不能開倉，沒有略過的按鈕。「留意」不擋單。</p>
+        <ul class="chk" id="checks"></ul>
+      </div>
+    </div>
+    <aside class="ticket" id="ticket" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section id="t-pos" hidden><div id="posList"></div></section>
+
+<section id="t-log" hidden>
+  <div class="acct" id="acct"></div>
+  <div id="diag"></div>
+  <div class="step">
+    <h2>充值與提現</h2>
+    <p class="why">每次資金進出都記下來，才看得出自己是不是「只充值、不提現」。</p>
+    <div class="row">
+      <input type="number" inputmode="decimal" id="cash" placeholder="金額 USDT" aria-label="金額" style="width:160px">
+      <button class="btn" id="dep">記錄充值</button><button class="btn" id="wd">記錄提現</button><span class="tip" id="cashMsg" style="margin:0"></span>
+    </div>
+  </div>
+  <div class="tw"><table><thead><tr><th>時間</th><th class="l">項目</th><th class="l">內容</th><th>進場</th><th>出場</th><th>損益（USDT）</th><th>佔這一份</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" id="bak">下載備份</button>
+    <label class="btn">讀取備份<input type="file" id="res" accept=".json" hidden></label>
+    <span class="tip" id="bakMsg" style="margin:0">紀錄只存在這個瀏覽器。換手機或電腦時，用備份檔搬過去。</span>
+  </div>
+</section>
+</main>
+<footer>規則取自《老惡魔談合約》解說影片；影片註明作者績效為自述、未經獨立驗證。本程式只做紀律檢查與金額計算，不會下單，也不構成投資建議。爆倉距離為簡化估算，實際會因維持保證金、費用與滑點而更近。</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = i => document.getElementById(i), KEY = 'tradeDeskV2';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0}) + ' U';
+const SU = v => (v > 0 ? '+' : '') + U(v);
+const P = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', {maximumFractionDigits: v < 1 ? 6 : v < 10 ? 4 : v < 1000 ? 2 : 1});
+const round = v => +v.toPrecision(6), pc = (v, d = 1) => v == null || !isFinite(v) ? '—' : v.toFixed(d) + '%';
+const when = t => new Date(t).toLocaleString('zh-TW', {hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'});
+const FEE = 0.0005;            // 吃單單邊 0.05%，估算用
+const ROLL_AT = 60;            // 「浮盈巨大」原文沒有數字，預設浮盈達保證金 60%
+
+/* ---------- 狀態 ---------- */
+let D = {form: {code: 'SOXX', mkt: 'auto', total: 100000, parts: 5, type: 'mid', dD: 0, d4: 0, dir: 1, ss: 3}, pos: [], log: [], theme: null, rollAt: ROLL_AT};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) D = {...D, ...s, form: {...D.form, ...s.form}};
+  else { const o = JSON.parse(localStorage.getItem('laoemoJournal') || '[]');      // 承接舊版日誌
+    D.log = o.map(x => x.kind === '交易' ? (x.res == null ? null : {ts: x.ts, k: 'trade', sym: x.sym, type: x.type === '中線' ? 'mid' : 'short', dir: x.dir === '多' ? 1 : -1, lev: x.lev, E: x.entry, X: null, part: x.margin, pnl: x.margin * x.res / 100})
+      : {ts: x.ts, k: x.kind === '充值' ? 'dep' : 'wd', amt: x.amt}).filter(Boolean); }
+} catch (e) {}
+const F = D.form;
+let saveOk = true;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { saveOk = false; } };
+const NUM = ['total', 'E', 'lo', 'hi', 'amp', 'S', 'TP', 'L', 'ss'];
+
+/* ---------- 代號 → TradingView / 富途 ---------- */
+const STOCK_PERP = new Set('SOXL SOXS SOXX SMH TQQQ SQQQ QQQ SPY TSLA NVDA AAPL MSFT AMZN META GOOGL AMD INTC MU TSM AVGO MSTR COIN HOOD CRCL PLTR'.split(' '));
+function parse(raw, mkt) {
+  let c = (raw || '').trim().toUpperCase().replace(/\s+/g, ''); if (!c) return null;
+  const suf = c.match(/^([A-Z0-9.]+?)[.\-](US|HK|TW|TWO|SH|SS|SZ)$/); let m = mkt;
+  if (suf) { c = suf[1]; m = {SS: 'SH', TWO: 'TWO'}[suf[2]] || suf[2]; }
+  if (c.includes(':')) return {m: 'RAW', code: c, tv: c, name: c};
+  if (m === 'auto') m = /(USDT|USDC)(\.P)?$/.test(c) ? 'BN' : /^\d{6}$/.test(c) ? (/^[569]/.test(c) ? 'SH' : 'SZ') : /^\d{1,5}$/.test(c) ? 'HK' : 'US';
+  const fu = (code, mk, id) => ({web: `https://www.futunn.com/stock/${code}-${mk}`, app: `ftnn://quote/${id}/${code}/`});
+  if (m === 'BN') { c = c.replace(/\.P$/, ''); if (!/(USDT|USDC)$/.test(c)) c += 'USDT'; const b = c.replace(/USD[TC]$/, '');
+    return {m, code: c, tv: `BINANCE:${c}.P`, name: `${c} 幣安合約`, ...(STOCK_PERP.has(b) ? {...fu(b, 'US', 2), alt: b} : {})}; }
+  if (m === 'HK') { const z = c.padStart(5, '0'); return {m, code: c, tv: 'HKEX:' + (+c || c), name: `${z} 港股`, ...fu(z, 'HK', 1)}; }
+  if (m === 'SH') return {m, code: c, tv: 'SSE:' + c, name: `${c} 滬股`, ...fu(c, 'SH', 3)};
+  if (m === 'SZ') return {m, code: c, tv: 'SZSE:' + c, name: `${c} 深股`, ...fu(c, 'SZ', 4)};
+  if (m === 'TW' || m === 'TWO') return {m, code: c, tv: (m === 'TW' ? 'TWSE:' : 'TPEX:') + c, name: `${c} 台股`};
+  return {m: 'US', code: c, tv: c, name: `${c} 美股`, ...fu(c, 'US', 2)};
+}
+let cur = null;
+function tv(el, interval) {
+  el.textContent = '';
+  const w = document.createElement('div'); w.className = 'tradingview-widget-container'; w.style.cssText = 'height:100%;width:100%';
+  const i = document.createElement('div'); i.className = 'tradingview-widget-container__widget'; i.style.cssText = 'height:100%;width:100%';
+  const s = document.createElement('script'); s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
+  s.textContent = JSON.stringify({autosize: true, symbol: cur.tv, interval, timezone: 'Asia/Taipei', theme: D.theme === 'dark' ? 'dark' : 'light', style: '1', locale: 'zh_TW',
+    allow_symbol_change: false, hide_side_toolbar: true, save_image: false, calendar: false, withdateranges: false,
+    studies: F.pure ? [] : ['STD;MA%Ribbon', 'STD;RSI'], support_host: 'https://www.tradingview.com'});
+  s.onerror = () => { el.innerHTML = '<div class="tvmsg">圖表載入不了，這個環境擋住了 TradingView。請用瀏覽器直接開啟這個網頁，或按上方「在富途牛牛開啟」。</div>'; };
+  w.append(i, s); el.append(w);
+}
+function drawCharts() { tv($('tvD'), 'D'); tv($('tv4'), '240'); }
+function loadSym(user) {
+  const n = parse($('code').value, $('mkt').value); if (!n) { $('symMsg').textContent = '請輸入代號，例如 SOXX、700、2330.TW、SOXLUSDT。'; return; }
+  const changed = !cur || cur.tv !== n.tv; cur = n; F.code = $('code').value.trim().toUpperCase(); F.mkt = $('mkt').value;
+  $('code').value = F.code;
+  for (const [id, u] of [['fWeb', n.web], ['fApp', n.app]]) { $(id).hidden = !u; if (u) $(id).href = u; }
+  $('fWeb').textContent = n.alt ? `在富途牛牛看 ${n.alt}` : '在富途牛牛開啟';
+  if (user && changed) { ['E', 'lo', 'hi', 'amp', 'S', 'TP', 'L'].forEach(k => { F[k] = null; }); F.dD = 0; F.d4 = 0; F.auto = ''; sync(); }
+  $('symMsg').textContent = `已載入 ${n.name}。` + (!n.web ? ' 這個商品沒有對應的富途頁面。' : '') + (n.m === 'HK' && /^\d{4}$/.test(n.code) && F.mkt === 'auto' ? ' 四位數字預設為港股；台股請選「台股」或輸入 ' + n.code + '.TW。' : '');
+  if (user && F.sync && n.web) window.open(n.web, 'futu');
+  drawCharts(); render();
+  if (n.m === 'BN') auto(n);
+}
+
+/* ---------- 幣安即時 K 線（只有幣安合約有） ---------- */
+async function kl(sym, iv, limit) {
+  const r = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(sym)}&interval=${iv}&limit=${limit}`, {signal: AbortSignal.timeout(9000)});
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.json()).map(k => ({t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4]}));
+}
+const avg = (a, n, e = a.length) => e < n ? null : a.slice(e - n, e).reduce((x, y) => x + y, 0) / n;
+function trend(b) {      // 收盤與 MA25 的位置，加上 MA25 自己的斜率
+  const c = b.map(x => x.c), a = avg(c, 25), z = avg(c, 25, c.length - 5), l = c.at(-1);
+  return a == null || z == null ? 0 : l > a && a > z ? 1 : l < a && a < z ? -1 : 0;
+}
+async function auto(n) {
+  $('autoTip').textContent = '正在讀取幣安 K 線…';
+  try {
+    const [d, h] = await Promise.all([kl(n.code, '1d', 60), kl(n.code, '4h', 60)]); if (cur !== n) return;
+    F.dD = trend(d); F.d4 = trend(h); F.E = round(h.at(-1).c);
+    const w = h.slice(-21, -1); F.lo = round(Math.min(...w.map(x => x.l))); F.hi = round(Math.max(...w.map(x => x.h)));
+    F.amp = +Math.max(...d.slice(-3).map(x => (x.h - x.l) / x.o * 100)).toFixed(1);
+    if (F.dD && F.dD === F.d4) F.dir = F.d4;
+    F.auto = `方向與價位已用幣安 K 線帶入（${when(Date.now())}）。方向依收盤價與 25 根均線判斷，前高前低取近 20 根 4 小時 K 線；請對照圖表確認。`;
+    fill(); sync(); render();
+  } catch (e) { if (cur === n) { F.auto = '幣安 K 線讀取失敗，請看圖手動填寫。'; render(); } }
+}
+
+/* ---------- 依紀律帶入 ---------- */
+function fill() {
+  const {E, dir, type} = F; if (!(E > 0)) return '請先填進場價。';
+  const hot = F.amp > 10;
+  if (type === 'short') { F.S = round(E * (1 - dir * (F.ss || 3) / 100)); F.TP = round(E * (1 + dir * .04)); F.L = 10; return `短線：止損 ${F.ss || 3}%、止盈 4%、槓桿 10 倍。`; }
+  const s = dir > 0 ? F.lo : F.hi;
+  if (!(s > 0)) return dir > 0 ? '中線做多要填前低，當作止損。' : '中線做空要填前高，當作止損。';
+  if ((E - s) * dir <= 0) return dir > 0 ? '前低要低於進場價。' : '前高要高於進場價。';
+  const dist = Math.abs(E - s) / E * 100;
+  F.S = s; F.L = Math.max(1, Math.min(10, Math.floor(80 / dist))); F.TP = round(E * (1 + dir * 1.002 / F.L));
+  return `中線：止損設在${dir > 0 ? '前低' : '前高'}，距離 ${pc(dist)}；槓桿 ${F.L} 倍，讓止損最多虧掉這一份的八成${F.L < 5 ? '。止損太遠，槓桿低於常用的 5–10 倍' : ''}${hot ? '。近日振幅超過 10%，上限 10 倍' : ''}。`;
+}
+
+/* ---------- 帳戶 ---------- */
+function acct() {
+  const s = k => D.log.filter(x => x.k === k), sum = (a, f) => a.reduce((t, x) => t + (x[f] || 0), 0);
+  const dep = sum(s('dep'), 'amt'), wd = sum(s('wd'), 'amt'), real = sum(s('trade'), 'pnl'), used = sum(D.pos, 'part');
+  const inn = dep - wd + real, tr = s('trade').sort((a, b) => a.ts - b.ts); let lose = 0;
+  for (let i = tr.length - 1; i >= 0 && tr[i].pnl < 0; i--) lose++;
+  return {dep, wd, real, inn, free: inn - used, out: (F.total || 0) - dep + wd, nDep: s('dep').length, nWd: s('wd').length, tr, lose};
+}
+
+/* ---------- 紀律檢查 ---------- */
+const word = d => d > 0 ? '多' : d < 0 ? '空' : '不明';
+function check() {
+  const {total, parts, type, dD, d4, dir, E, S, TP, L, amp} = F, ss = F.ss || 3, part = total > 0 ? total / parts : null, a = acct(), C = [];
+  const add = (s, t, w) => C.push({s, t, w}), hard = (ok, t, w) => add(ok ? 'y' : 'x', t, w), soft = (ok, t, w) => add(ok ? 'y' : 'w', t, w);
+  hard(part, '只用一份', part ? `${U(total)} 分 ${parts} 份，這筆用 ${U(part)}` : '先填總本金');
+  const needDep = part && a.free < part * .999;
+  if (part) hard(!needDep || a.out >= part * .999, '還有份數可用', needDep ? (a.out >= part * .999 ? `場外還有 ${U(a.out)}，這筆會記為新充值一份` : `場外只剩 ${U(a.out)}，不夠再充一份。份數用完就停`) : `場內有 ${U(a.free)} 可用，不必再充值`);
+  if (type === 'mid') hard(dD && dD === d4 && dir === d4, '日線和 4 小時同方向', `日線${word(dD)}、4 小時${word(d4)}，你要做${word(dir)}` + (!dD || !d4 ? '。方向不明，中線不開' : dD !== d4 ? '。兩個不同向，中線不開' : dir !== d4 ? '。跟方向相反' : ''));
+  else soft(d4 && dir === d4, '順著 4 小時方向', `4 小時${word(d4)}，你要做${word(dir)}` + (d4 && dir !== d4 ? '。逆勢單，作者經驗勝率較低' : ''));
+  const sOk = E > 0 && S > 0 && (E - S) * dir > 0, sd = sOk ? Math.abs(E - S) / E * 100 : null;
+  hard(sOk && (type === 'mid' || sd <= ss + .01), '止損先定好', !sOk ? '止損價沒填，或填在錯的一邊' : `距離 ${pc(sd, 2)}` + (type === 'short' ? `，短線上限 ${ss}%` : `，中線以${dir > 0 ? '前低' : '前高'}為準`));
+  const tOk = E > 0 && TP > 0 && (TP - E) * dir > 0, td = tOk ? Math.abs(TP - E) / E * 100 : null;
+  if (type === 'short') hard(tOk && td >= 1.99 && td <= 6.01, '止盈在 2%–6%', tOk ? `距離 ${pc(td, 2)}` : '止盈價沒填，或填在錯的一邊');
+  else hard(tOk && L > 0 && td * L >= 99.5, '目標收益 100% 以上', tOk && L > 0 ? `價格走 ${pc(td, 2)} × ${L} 倍 = 收益 ${pc(td * L, 0)}` : '先填止盈價和槓桿');
+  const cap = type === 'mid' || amp > 10 ? 10 : 30;
+  hard(L >= 1 && L <= cap, `槓桿不超過 ${cap} 倍`, L >= 1 ? `目前 ${L} 倍` + (amp > 10 ? `；近日振幅 ${pc(amp)} 超過 10%，降槓桿` : '') : '先填槓桿');
+  if (amp == null) add('w', '近日振幅', '還沒填。振幅超過 10% 時，槓桿上限是 10 倍');
+  if (sd != null && L >= 1) { hard(sd < 90 / L, '止損比爆倉先到', `${L} 倍約可承受反向 ${pc(100 / L)}，止損在 ${pc(sd, 2)}`);
+    soft(sd * L <= 80.5, '單筆虧損不過八成', `打到止損約虧這一份的 ${pc(sd * L, 0)}`); }
+  if (D.pos.length) add('w', '已有持倉', `目前有 ${D.pos.length} 筆持倉，這筆會再動用一份`);
+  if (a.lose >= 3) add('w', '連續虧損', `已連虧 ${a.lose} 筆，先檢討模式再開`);
+  const bad = C.filter(c => c.s === 'x'), no = part && L >= 1 ? part * L : null;
+  return {C, bad, part, sd, td, no, qty: no && E > 0 ? no / E : null, loss: no && sd != null ? no * sd / 100 : null, win: no && td != null ? no * td / 100 : null, fee: no ? no * FEE * 2 : null, needDep, ok: !bad.length && !!cur};
+}
+
+/* ---------- 開倉畫面 ---------- */
+function sync() { NUM.forEach(k => { if (document.activeElement !== $(k)) $(k).value = F[k] ?? ''; }); $('parts').value = F.parts; }
+function ticketHTML(K) {
+  const unit = cur ? (cur.m === 'BN' ? cur.code.replace(/USD[TC]$/, '') : '股') : '', t = F.total, share = v => v == null || !t ? '' : `，總本金的 ${pc(v / t * 100)}`;
+  return `<div class="vd ${K.ok ? 'ok' : 'no'}"><b>${K.ok ? '可以開倉' : '不開'}</b><span>${K.ok ? `${esc(cur.code)} ${F.type === 'mid' ? '中線' : '短線'}做${word(F.dir)}，${F.L} 倍` : esc(K.bad.map(b => b.t).join('、')) + '：不符'}</span></div>
+  <div class="q"><h3>死幾份？</h3><p class="n">1 份，${U(K.part)}</p><small class="n">倉位 ${U(K.no)}${K.qty ? `，約 ${P(K.qty)} ${esc(unit)}` : ''}</small></div>
+  <div class="q"><h3>錯了，哪裡退出？</h3><p class="n dn">${P(F.S)}</p><small class="n">虧 ${U(K.loss)}${share(K.loss)}</small></div>
+  <div class="q"><h3>對了，哪裡兌現？</h3><p class="n up">${P(F.TP)}</p><small class="n">賺 ${U(K.win)}${share(K.win)}；來回手續費約 ${U(K.fee)}</small></div>
+  <div class="q"><h3>賺到的錢，怎麼拿走？</h3><p class="n">場內滿 ${U(K.part * 3)} 就提現</p><small>也就是一份做到 3 倍，提到場內剩約 2 份</small></div>
+  <div class="act"><button class="btn pri" id="lock" ${K.ok ? '' : 'disabled'}>我已下單並掛好止損，鎖定計畫</button><button class="btn" id="copy">複製指示單</button><span class="tip" id="tMsg" style="margin:0">鎖定後止損只能往有利方向移，不能放寬。</span></div>`;
+}
+function render() {
+  $('partOut').textContent = F.total > 0 ? U(F.total / F.parts) : '—';
+  document.querySelectorAll('.seg[data-k]').forEach(s => s.querySelectorAll('button').forEach(b => { const on = String(F[s.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  $('autoTip').textContent = F.auto || (cur && cur.m !== 'BN' ? '這個市場沒有可自動讀取的 K 線，請看上方圖表自行選方向。' : '');
+  const K = check(), L = {y: '符合', x: '不符', w: '留意'};
+  $('checks').innerHTML = K.C.map(c => `<li><span class="st ${c.s}">${L[c.s]}</span><div><b>${esc(c.t)}</b><small class="n">${esc(c.w)}</small></div></li>`).join('');
+  $('ticket').innerHTML = ticketHTML(K);
+  $('lock').onclick = lock;
+  $('copy').onclick = () => navigator.clipboard.writeText(text(K)).then(() => $('tMsg').textContent = '已複製。', () => $('tMsg').textContent = '這個瀏覽器不允許複製。');
+  $('nPos').textContent = D.pos.length ? `(${D.pos.length})` : '';
+  save();
+}
+const text = K => [`【交易指示單】${when(Date.now())}`, `${cur.name}｜${F.type === 'mid' ? '中線' : '短線'}做${word(F.dir)}｜${F.L ?? '—'} 倍`, `結論：${K.ok ? '可以開倉' : '不開（' + K.bad.map(b => b.t).join('、') + '）'}`,
+  `進場 ${P(F.E)}｜止損 ${P(F.S)}｜止盈 ${P(F.TP)}`, `保證金 ${U(K.part)}｜倉位 ${U(K.no)}｜止損虧 ${U(K.loss)}｜止盈賺 ${U(K.win)}`, ...K.C.map(c => `${{y: '符合', x: '不符', w: '留意'}[c.s]}｜${c.t}：${c.w}`)].join('\n');
+function lock() {
+  const K = check(); if (!K.ok) return;
+  const ts = Date.now();
+  if (K.needDep) D.log.push({ts, k: 'dep', amt: K.part});
+  D.pos.unshift({id: ts, ts, sym: cur.code, name: cur.name, bn: cur.m === 'BN', web: cur.web || null, type: F.type, dir: F.dir, lev: F.L, part: K.part, E: F.E, S: F.S, S0: F.S, TP: F.TP, q: K.qty, avg: F.E, now: F.E, roll: null, hold: {}});
+  ['E', 'S', 'TP', 'L'].forEach(k => F[k] = null); sync(); save(); show('pos'); tick();
+}
+
+/* ---------- 持倉 ---------- */
+const HOLD = ['止損單已經掛在交易所', '浮虧時不加保證金、不補倉', '到價就走，止盈後不立刻反手', '用掛單進出，少付手續費', '少看帳戶，不熬夜盯盤'];
+function calc(p) {
+  const pnl = (p.now - p.avg) * p.q * p.dir, eq = p.part + pnl, no = p.q * p.now, ret = pnl / p.part * 100, hrs = (Date.now() - p.ts) / 36e5;
+  const hitS = (p.now - p.S) * p.dir <= 0, hitT = (p.now - p.TP) * p.dir >= 0;
+  const room = Math.max(0, Math.min(p.part * p.lev * .5, p.lev * eq - no));      // 加倉上限：原倉 50%，且加完槓桿不超過開倉時
+  const canRoll = p.type === 'mid' && !p.roll && ret >= D.rollAt && room > 0 && !hitS && !hitT;
+  return {pnl, eq, no, ret, hrs, hitS, hitT, room, canRoll, lev: eq > 0 ? no / eq : Infinity};
+}
+function order(p, c) {
+  if (c.hitS) return ['go', '平倉：到止損了', '照計畫認賠，不改價、不補倉。'];
+  if (c.hitT) return ['good', '平倉：到止盈了', '到價就走，止盈後不立刻反手。'];
+  if (p.type === 'short' && c.hrs >= 24) return ['go', '平倉：短線已滿 24 小時', '短線單不能拖成中線單。'];
+  if (c.canRoll) return ['good', '可以考慮滾倉', `浮盈已達這一份的 ${pc(c.ret, 0)}。先確認日線和 4 小時仍同方向，震盪行情不滾。`];
+  if (c.ret <= -50) return ['', '續抱，但方向多半錯了', '原文：虧損擴大到過半，多半是方向錯。止損不動，不加保證金。'];
+  return ['', '續抱，什麼都不做', `等 ${P(p.TP)} 兌現，或 ${P(p.S)} 退出。` + (p.type === 'short' ? ` 短線還剩 ${(24 - c.hrs).toFixed(1)} 小時。` : '')];
+}
+function posHTML(p) {
+  const c = calc(p), [cl, a, b] = order(p, c), lo = Math.min(p.S, p.TP, p.now), hi = Math.max(p.S, p.TP, p.now), x = v => ((v - lo) / (hi - lo || 1) * 94 + 3).toFixed(1);
+  const newAvg = c.canRoll ? (p.q * p.avg + c.room) / (p.q + c.room / p.now) : null;
+  return `<article class="pos" data-id="${p.id}">
+  <div class="hd"><b>${esc(p.sym)}</b><span class="${p.dir > 0 ? 'up' : 'dn'}">${p.type === 'mid' ? '中線' : '短線'}做${word(p.dir)} ${p.lev} 倍</span><span class="tip" style="margin:0">${when(p.ts)} 開倉</span><span class="sp"></span><b class="n ${c.pnl >= 0 ? 'up' : 'dn'}">${SU(c.pnl)}（${pc(c.ret)}）</b></div>
+  <div class="order ${cl}">${a}<small class="n">${b}</small></div>
+  <div class="cols">
+    <div><h3>價格位置</h3>
+      <div class="track n"><i style="left:${x(p.S)}%"></i><i style="left:${x(p.avg)}%"></i><i style="left:${x(p.TP)}%"></i><i class="now" style="left:${x(p.now)}%"></i>
+        ${[[p.S, '止損'], [p.TP, '止盈']].map(([v, t]) => `<em style="top:16px;${+x(v) < 50 ? 'left:0' : 'right:0'}">${t} ${P(v)}</em>`).join('')}<em style="top:-26px;${+x(p.now) < 50 ? 'left:' + x(p.now) + '%' : 'right:' + (100 - x(p.now)) + '%'}">現價 ${P(p.now)}</em></div>
+      <label class="fd">現價${p.bn ? '（幣安每 30 秒更新）' : '（看圖後手動填）'}<input type="number" inputmode="decimal" step="any" data-f="now" value="${p.now}"></label>
+      ${p.web ? `<p style="margin-top:8px"><a href="${esc(p.web)}" target="futu">在富途牛牛看圖</a></p>` : ''}</div>
+    <div><h3>這筆的數字</h3><dl class="kv n"><dt>均價</dt><dd>${P(p.avg)}</dd><dt>保證金</dt><dd>${U(p.part)}</dd><dt>目前倉位</dt><dd>${U(c.no)}</dd><dt>實際槓桿</dt><dd>${isFinite(c.lev) ? c.lev.toFixed(1) + ' 倍' : '已爆倉'}</dd><dt>打到止損</dt><dd>${SU((p.S - p.avg) * p.q * p.dir)}</dd></dl>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="number" inputmode="decimal" step="any" data-f="ns" placeholder="新止損價" aria-label="新止損價"><button class="btn sm" data-a="stop" style="flex:none">移動止損</button></div><p class="tip" data-m="stop">只能往有利方向移。</p></div>
+    <div><h3>滾倉</h3>${p.type === 'short' ? '<p class="tip" style="margin:0">短線單不滾倉。</p>' : p.roll ? `<p class="n">已滾倉一次：${P(p.roll.at)} 加 ${U(p.roll.no)}。不再加。</p>` : c.canRoll ? `<dl class="kv n"><dt>最多加倉</dt><dd>${U(c.room)}</dd><dt>加倉後均價</dt><dd>${P(newAvg)}</dd><dt>加倉後槓桿</dt><dd>${((c.no + c.room) / c.eq).toFixed(1)} 倍</dd><dt>止損移到</dt><dd>${P(newAvg)}（保本）</dd></dl><p class="tip">用浮盈當保證金，不再充值。</p><button class="btn" data-a="roll" style="margin-top:8px">已確認單邊行情，記錄滾倉</button>`
+      : `<p class="tip n" style="margin:0">浮盈要達這一份的 ${D.rollAt}%，而且加完槓桿不超過 ${p.lev} 倍。目前 ${pc(c.ret, 0)}，不滾。</p>`}
+      ${p.type === 'mid' && !p.roll ? `<label class="fd" style="margin-top:8px">「浮盈巨大」門檻 %（原文沒給數字）<input type="number" data-f="rollAt" value="${D.rollAt}" min="10"></label>` : ''}</div>
+    <div><h3>持倉紀律</h3><div class="hold">${HOLD.map((h, i) => `<label><input type="checkbox" data-h="${i}" ${p.hold[i] ? 'checked' : ''}>${h}</label>`).join('')}</div></div>
+    <div><h3>平倉</h3><div class="row" style="flex-wrap:nowrap"><input type="number" inputmode="decimal" step="any" data-f="x" value="${p.now}" aria-label="出場價"><button class="btn pri" data-a="close" style="flex:none">記錄平倉</button></div><p class="tip">損益會扣掉來回約 0.1% 手續費後記入日誌。</p></div>
+  </div></article>`;
+}
+function renderPos() {
+  $('posList').innerHTML = D.pos.length ? D.pos.map(posHTML).join('') : '<div class="empty">目前沒有持倉。到「開倉」通過紀律檢查並鎖定計畫後，這裡會告訴你該抱、該走，還是可以滾倉。</div>';
+  $('nPos').textContent = D.pos.length ? `(${D.pos.length})` : '';
+}
+$('posList').addEventListener('change', e => {
+  const t = e.target, el = t.closest('.pos'); if (!el) return; const p = D.pos.find(x => x.id == el.dataset.id), v = parseFloat(t.value);
+  if (t.dataset.h) { p.hold[t.dataset.h] = t.checked; save(); return; }
+  if (t.dataset.f === 'now' && v > 0) p.now = v; else if (t.dataset.f === 'rollAt' && v >= 10) D.rollAt = v; else return;
+  save(); renderPos();
+});
+$('posList').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const el = b.closest('.pos'), p = D.pos.find(x => x.id == el.dataset.id), g = f => parseFloat(el.querySelector(`[data-f=${f}]`).value);
+  if (b.dataset.a === 'stop') { const v = g('ns'), m = el.querySelector('[data-m=stop]');
+    if (!(v > 0)) { m.textContent = '請先填新止損價。'; return; }
+    if ((v - p.S) * p.dir <= 0) { m.textContent = '不能放寬止損。這是事先答應自己的價格。'; m.className = 'tip dn'; return; }
+    if ((p.now - v) * p.dir <= 0) { m.textContent = '新止損已經越過現價，要出場請直接平倉。'; m.className = 'tip dn'; return; }
+    p.S = v; }
+  if (b.dataset.a === 'roll') { const c = calc(p); if (!c.canRoll) return; const q = c.room / p.now;
+    p.avg = (p.q * p.avg + c.room) / (p.q + q); p.q += q; p.roll = {ts: Date.now(), at: p.now, no: c.room}; if ((p.avg - p.S) * p.dir > 0) p.S = round(p.avg); }
+  if (b.dataset.a === 'close') { const x = g('x'); if (!(x > 0)) return;
+    const pnl = Math.max((x - p.avg) * p.q * p.dir - (p.avg + x) * p.q * FEE, -p.part);
+    D.log.push({ts: Date.now(), k: 'trade', sym: p.sym, type: p.type, dir: p.dir, lev: p.lev, E: p.avg, X: x, part: p.part, pnl}); D.pos = D.pos.filter(z => z !== p); save(); show('log'); return; }
+  save(); renderPos();
+});
+async function tick() {
+  const t = D.pos.filter(p => p.bn); if (!t.length || document.hidden) return;
+  await Promise.all([...new Set(t.map(p => p.sym))].map(async s => { try { const r = await fetch('https://fapi.binance.com/fapi/v1/ticker/price?symbol=' + encodeURIComponent(s), {signal: AbortSignal.timeout(8000)}); const v = +(await r.json()).price; if (v > 0) t.forEach(p => { if (p.sym === s) p.now = v; }); } catch (e) {} }));
+  save(); if (!$('t-pos').hidden && !$('posList').contains(document.activeElement)) renderPos();
+}
+setInterval(tick, 30000);
+
+/* ---------- 帳戶與日誌 ---------- */
+function renderLog() {
+  const a = acct(), part = F.total / F.parts, w = a.tr.filter(x => x.pnl > 0).length;
+  $('acct').innerHTML = [['場內資金', U(a.inn)], ['場外保留', U(a.out)], ['累計充值', `${U(a.dep)}`], ['累計提現', `${U(a.wd)}`], ['已實現損益', `<span class="${a.real >= 0 ? 'up' : 'dn'}">${SU(a.real)}</span>`], ['勝率', a.tr.length ? `${pc(w / a.tr.length * 100, 0)}（${w}/${a.tr.length}）` : '—']].map(([t, v]) => `<div>${t}<b class="n">${v}</b></div>`).join('');
+  const N = [];
+  if (part > 0 && a.inn >= part * 3) N.push(['ok', `場內已達 ${(a.inn / part).toFixed(1)} 份：先提現 ${U(a.inn - part * 2)}，留 2 份在場內，再用新的總本金重新分份。`]);
+  if (a.nDep >= 2 && !a.nWd) N.push(['', `已充值 ${a.nDep} 次，一次都沒提現。原文說這是模式錯誤的訊號，先停下來檢討。`]);
+  if (a.lose >= 3) N.push(['', `連續虧損 ${a.lose} 筆，屬於階梯式虧損。先停下來檢討，再開下一筆。`]);
+  $('diag').innerHTML = N.map(([c, t]) => `<div class="note ${c}">${t}</div>`).join('');
+  const T = {dep: '充值', wd: '提現', trade: '交易'};
+  $('rows').innerHTML = D.log.map((x, i) => ({x, i})).sort((p, q) => q.x.ts - p.x.ts).map(({x, i}) => `<tr class="n"><td>${when(x.ts)}</td><td class="l">${T[x.k]}</td>` + (x.k === 'trade'
+    ? `<td class="l">${esc(x.sym)} ${x.type === 'mid' ? '中線' : '短線'}做${word(x.dir)} ${esc(x.lev ?? '—')} 倍</td><td>${P(x.E)}</td><td>${P(x.X)}</td><td class="${x.pnl >= 0 ? 'up' : 'dn'}">${SU(x.pnl)}</td><td>${pc(x.pnl / x.part * 100, 0)}</td>`
+    : `<td class="l">${U(x.amt)}</td><td></td><td></td><td></td><td></td>`) + `<td><button class="btn sm" data-del="${i}">刪除</button></td></tr>`).join('') || '<tr><td colspan="8">還沒有紀錄。平倉後會自動記在這裡。</td></tr>';
+}
+$('rows').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '確定刪除'; return; } D.log.splice(+b.dataset.del, 1); save(); renderLog(); };
+const cash = k => { const v = parseFloat($('cash').value); if (!(v > 0)) { $('cashMsg').textContent = '請先填金額。'; return; } D.log.push({ts: Date.now(), k, amt: v}); $('cash').value = ''; $('cashMsg').textContent = `已記錄${k === 'dep' ? '充值' : '提現'} ${U(v)}。`; save(); renderLog(); };
+$('dep').onclick = () => cash('dep'); $('wd').onclick = () => cash('wd');
+$('bak').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(D)], {type: 'application/json'})); a.href = u; a.download = `trade-desk-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+$('res').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j.form || !Array.isArray(j.log) || !Array.isArray(j.pos)) throw 0; localStorage.setItem(KEY, JSON.stringify(j)); location.reload(); } catch (x) { $('bakMsg').textContent = '這個檔案不是本程式的備份。'; } };
+
+/* ---------- 事件與啟動 ---------- */
+function show(t) { ['open', 'pos', 'log'].forEach(k => { $('t-' + k).hidden = k !== t; document.querySelector(`[data-tab=${k}]`).setAttribute('aria-selected', k === t); }); if (t === 'pos') renderPos(); if (t === 'log') renderLog(); if (t === 'open') render(); window.scrollTo(0, 0); }
+document.querySelector('nav').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { show(b.dataset.tab); if (b.dataset.tab === 'pos') tick(); } };
+$('symForm').onsubmit = e => { e.preventDefault(); loadSym(true); };
+NUM.forEach(k => $(k).oninput = () => { const v = parseFloat($(k).value); F[k] = isFinite(v) ? v : null; render(); });
+$('parts').onchange = () => { F.parts = +$('parts').value; render(); };
+document.querySelectorAll('.seg[data-k]').forEach(s => s.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = s.dataset.k; F[k] = k === 'type' ? b.dataset.v : +b.dataset.v; render(); });
+$('fill').onclick = () => { $('fillMsg').textContent = fill(); sync(); render(); };
+$('ctabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('charts').dataset.show = b.dataset.c; $('ctabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+for (const k of ['sync', 'pure']) { $(k).checked = !!F[k]; $(k).onchange = () => { F[k] = $(k).checked; save(); if (k === 'pure') drawCharts(); }; }
+const theme = () => { document.documentElement.dataset.theme = D.theme; $('theme').textContent = D.theme === 'dark' ? '淺色' : '深色'; };
+$('theme').onclick = () => { D.theme = D.theme === 'dark' ? 'light' : 'dark'; theme(); save(); drawCharts(); };
+if (!D.theme) D.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+theme(); $('code').value = F.code; $('mkt').value = F.mkt; sync(); loadSym(false); if (D.pos.length) tick();
+if (!saveOk) $('symMsg').textContent += ' 這個瀏覽器不允許儲存，關掉頁面後紀錄會消失。';
+})();
+</script>
+</body>
+</html>
