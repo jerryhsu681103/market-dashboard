@@ -51,7 +51,11 @@ main{flex:1;min-height:0;position:relative}
 .row b{display:block;font-size:17px;line-height:1.3}
 .row span{display:block;font-size:14px;color:var(--mut);line-height:1.45}
 .row.first{background:var(--pan)}
+.r{display:grid;gap:6px;justify-items:center}.p{font-size:18px;font-weight:700;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}.p small{display:block;font-size:13px;font-weight:400;color:var(--mut)}.p.na{font-size:13px;font-weight:400;color:var(--mut)}.hi{color:var(--no)}
+.now{background:var(--pan);border-radius:10px;padding:12px 14px;font-size:15px}.now b{font-size:32px;line-height:1.2}.now b small{font-size:16px}
+.row .ok,.row .no{font-size:15px}
 .ok{color:var(--ok)!important;font-weight:700}.no{color:var(--no)!important;font-weight:700}
+.row .go{min-width:76px}
 .go{display:inline-flex;align-items:center;justify-content:center;background:var(--yel);color:#1a1500;font-weight:700;border-radius:8px;min-height:48px;padding:0 15px;text-decoration:none;white-space:nowrap}
 .foot{padding:14px 12px 24px;font-size:14px;color:var(--mut)}
 .more{width:calc(100% - 24px);margin:12px;min-height:46px;border:1.5px solid var(--link);color:var(--link);border-radius:8px;font-weight:600}
@@ -101,7 +105,7 @@ dialog::backdrop{background:#0008}
 <section class="view page" id="set">
   <h2>設定</h2>
   <div class="box"><h3>即時槍況（TDX 交通部）</h3>
-    <p>填入免費的 TDX 金鑰後，附近站點會顯示空槍數。業者沒有上傳資料的站，仍要開品牌 App 查看。</p>
+    <p>不用設定就會顯示，約每 10 分鐘更新一次。免金鑰每天有查詢次數上限；常用的話可填入免費金鑰，改成約每 3 分鐘更新。</p>
     <ol><li>到 <a href="https://tdx.transportdata.tw/register" target="_blank" rel="noopener">TDX 註冊會員</a>，等審核通過。</li><li>在 <a href="https://tdx.transportdata.tw/user/dataservice/key" target="_blank" rel="noopener">會員中心</a> 複製 Client Id 與 Client Secret。</li><li>貼到下方後按「儲存並測試」。</li></ol>
     <label for="tid">Client Id</label><input id="tid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
     <label for="tsec">Client Secret</label><input id="tsec" type="password" autocomplete="off">
@@ -112,7 +116,7 @@ dialog::backdrop{background:#0008}
     <div class="btns"><button class="open" id="gsave">儲存並套用</button><button class="txt" id="gdel">改回免金鑰地圖</button></div></div>
   <div class="box" id="iosbox"><h3>iPhone 直接打開 App（選用）</h3>
     <p>網頁預設會先到 App Store 頁面，再按「打開」。想一按直達，用「捷徑」App 為品牌建立捷徑：加入動作「打開 App」，選該品牌 App，捷徑名稱照下表輸入，再勾選。</p><div id="sc"></div></div>
-  <div class="box"><h3>資料與隱私</h3><p>站點來自你提供的清單（252 站，2026-12-27）；座標與槍況來自交通部 TDX 等公開資料。位置、收藏與金鑰只存在這支手機的瀏覽器；查詢槍況時，金鑰只會傳給 TDX。</p></div>
+  <div class="box"><h3>資料與隱私</h3><p>站點來自你提供的清單（252 站，2026-12-27）；座標、部分站點費率與槍況來自交通部 TDX 等公開資料。位置、收藏與金鑰只存在這支手機的瀏覽器；查詢槍況時，金鑰只會傳給 TDX。</p></div>
 </section>
 </main>
 <nav role="tablist"><button role="tab" data-v="near" aria-selected="true">附近站點</button><button role="tab" data-v="apps" aria-selected="false">充電 App</button><button role="tab" data-v="set" aria-selected="false">設定</button></nav>
@@ -138,7 +142,7 @@ const DATA=[["npc","T","內湖區","台北港墘路站","台北市內湖區港�
 ["star","N","中和區","全聯中和新生店","新北市中和區新生街255號/257號",1,1,180,"CCS1x1；官方:180kWCCS1/CCS2各1槍",24.999,121.489,0,0,0,1,"",1],
 ["star","N","新莊區","A3新北產業園區站","新北市新莊區新知一路(應安168)",1,2,180,"CCS1x2；官方:180kWCCS1/CCS2各2槍;TDX地址另登五工路37號",25.0615,121.4597,0,0,0,1,"",1],
 ["star","N","板橋區","新北板橋專用站","新北市板橋區懷德街201巷28號旁",1,3,360,"CCS1x3；官方:360/180kW CCS1/CCS2各3槍",25.024,121.4775,0,0,0,1,"",1],
-["star","N","汐止區","iFG遠雄廣場汐止","新北市汐止區新台五路一段93-99號B4F",1,2,30,"CCS1x2,Type1x7,Type2x7；官方:30kWCCS1/CCS2各2槍+7kWAC",25.0632,121.65,0,0,0,1,"",1],
+["star","N","汐止區","iFG遠雄廣場汐止","新北市汐止區新台五路一段93-99號B4F",1,2,30,"CCS1x2,Type1x7,Type2x7；官方:30kWCCS1/CCS2各2槍+7kWAC",25.06276,121.65058,1,0,0,1,"",1],
 ["star","Y","中壢區","A21環北站","桃園市中壢區中豐北路一段26號",1,2,180,"CCS1x2；180kWCCS1/CCS2各2槍",24.9675,121.2212,1,0,0,1,"",1],
 ["star","Y","八德區","八德仁貴專用站","桃園市八德區中山一路116號旁",1,null,180,"CCS1；TDX:6槍CCS1+CCS2;CCS2槍數未驗證",24.945,121.29,0,0,0,1,"",1],
 ["star","Y","八德區","千葉火鍋八德館","桃園市八德區介壽路二段136號後方停車場",1,2,30,"CCS1x2；官方:30kWCCS1/CCS2各2槍",24.9455,121.2985,0,0,0,1,"",1],
@@ -300,7 +304,7 @@ const DATA=[["npc","T","內湖區","台北港墘路站","台北市內湖區港�
 ["eva","N","淡水區","新北建昇淡水行政中心","新北市淡水區濱海路一段300號",1,1,180,"CCS1；總槍數2支",25.18999,121.44073,1,0,0,1,"90807408-SCSD03203",1],
 ["eva","N","鶯歌區","新北三鶯轉運站平面停車場","新北市鶯歌區館前路與文化路交叉口",1,1,180,"CCS1;TYPE1_J1772;TYPE2；總槍數4支；CCS2支數依TDX彙整明細",24.95456,121.358,1,0,0,1,"90807408-SCSD02910",1],
 ["eva","K","信義區","7-11_基隆深瑞門市","基隆市信義區深澳坑路129號1樓",1,1,180,"CCS1；總槍數2支；CCS1與CCS2各1槍(總槍數與接頭種類推定)",25.1298,121.7838,0,0,0,1,"",1],
-["eva","Y","中壢區","桃園市中壢區運動公園停一平面停車場","桃園市中壢區後寮里環中東路二段487號（健行科大宿舍旁）",1,null,180,"CCS1；建置中;總槍數2支;站點頁未拆分CCS2槍數",24.9475,121.231,0,1,0,0,"",1],
+["eva","Y","中壢區","桃園市中壢區運動公園停一平面停車場","桃園市中壢區後寮里環中東路二段487號（健行科大宿舍旁）",1,null,180,"CCS1；建置中;總槍數2支;站點頁未拆分CCS2槍數",24.94598,121.23221,1,1,0,0,"",1],
 ["eva","Y","中壢區","桃園中原國小地下停車場","桃園市中壢區中北路88號地下1層",1,null,60,"CCS1;TYPE1_J1772;TYPE2；總槍數30支;站點頁未拆分CCS2槍數",24.95649,121.23947,1,0,0,1,"90807408-SCSD02842",1],
 ["eva","Y","中壢區","桃園中壢光影電影館旁停車場","桃園市中壢區龍清街116巷31號",1,null,180,"CCS1；總槍數2支;站點頁未拆分CCS2槍數",24.93574,121.23824,1,0,0,1,"90807408-SCSD02858",1],
 ["eva","Y","中壢區","桃園中壢國小地下停車場","桃園市中壢區中榮里19鄰延平路622-3號",1,null,60,"CCS1;TYPE1_J1772;TYPE2；總槍數14支;站點頁未拆分CCS2槍數",24.95396,121.22205,1,0,0,1,"90807408-SCSD02848",1],
@@ -373,6 +377,10 @@ const DATA=[["npc","T","內湖區","台北港墘路站","台北市內湖區港�
 ["tsl","Y","蘆竹區","南崁台茂購物中心","桃園市蘆竹區南崁路一段112號 1F",1,8,120,"TPC 8槍；V2；營運中；開放時間全天開放；停車費 NT$30/時；非Tesla：未開放；V2/城市超充為雙槍樁，TPC與CCS2槍數為接頭數、非車位數",25.05388,121.28792,1,0,0,0,"42861108-S9550",1],
 ["tsl","Y","龍潭區","龍潭三林全聯","桃園市龍潭區中正路三林段298號 1F",1,2,250,"TPC 2槍；V3；營運中；開放時間全天開放；停車費 NT$40/時；非Tesla：未開放",24.84852,121.2303,1,0,0,0,"42861108-S4b775a57-e08d-4903-9650-be934c4aba51",1],
 ["tsl","Y","龜山區","龜山","桃園市龜山區文三二街52巷 1F",1,2,250,"TPC 4槍；V3；營運中；開放時間全天開放；停車費 NT$20/時；非Tesla：開放非Tesla（CCS2，TeslaApp）",25.05675,121.36015,1,0,1,1,"42861108-S45382df8-11c7-4caf-a779-80a254ab852a",1]];
+/* TDX 站碼與 CCS2 槍號：[站碼, 槍號(台北市的槍況用另一套站碼，要靠槍號對)] */
+const LV={"eva|N|力揚_新北中和安邦青年社會住宅":["90807408-SCSD03541"],"eva|N|新北錦和運動公園地下停車場":["90807408-SCSD02899"],"eva|N|新北芳洲平面停車場":["90807408-SCSD03288"],"eva|N|新北龍形平面停車場":["90807408-SCSD03279"],"eva|N|新北中洲平面停車場":["90807408-SCSD02905"],"eva|N|新北台65高架橋下停車場":["90807408-SCSD02904"],"eva|N|新北華東平面停車場":["90807408-SCSD02902"],"eva|N|新北華翠橋下平面停車場":["90807408-SCSD02900"],"eva|N|新北萬板高架橋下停車場":["90807408-SCSD02958"],"eva|N|新北林口停五平面停車場":["90807408-SCSD03273"],"eva|N|新北林口公車轉運站平面停車場":["90807408-SCSD02940"],"eva|N|新北林口廣停一平面停車場":["90807408-SCSD03431"],"eva|N|新北台貿三村平面停車場":["90807408-SCSD03285"],"eva|N|新北南亞科技研發大樓停車場":["90807408-SCSD03510"],"eva|N|新北建昇淡水行政中心":["90807408-SCSD03203"],"eva|N|新北三鶯轉運站平面停車場":["90807408-SCSD02910"],"eva|Y|桃園市中壢區運動公園停一平面停車場":["90807408-SCSD03774"],"eva|Y|桃園中原國小地下停車場":["90807408-SCSD02842"],"eva|Y|桃園中壢光影電影館旁停車場":["90807408-SCSD02858"],"eva|Y|桃園中壢國小地下停車場":["90807408-SCSD02848"],"eva|Y|桃園中壢東寮平面停車場":["90807408-SCSD02856"],"eva|Y|桃園中央地下停車場":["90807408-SCSD02846"],"eva|Y|桃園中鑄停車場":["90807408-SCSD02847"],"eva|Y|桃園振興段停車場":["90807408-SCSD02851"],"eva|Y|桃園雙嶺停車場":["90807408-SCSD02857"],"eva|Y|高鐵桃園停車場":["90807408-SCSD03211"],"eva|Y|桃園竹圍漁港停車場":["90807408-SCSD03487"],"eva|Y|桃園公園路、仁善二街路口停車場":["90807408-SCSD02806"],"eva|Y|桃園月眉停車場":["90807408-SCSD02805"],"eva|Y|桃園坤慶停車場":["90807408-SCSD02864"],"eva|Y|桃園大興平面停車場":["90807408-SCSD02860"],"eva|Y|桃園貿東停車場":["90807408-SCSD02807"],"eva|Y|桃園台茂購物中心立體停車場":["90807408-SCSD02657"],"eva|Y|桃園東龍停車場":["90807408-SCSD02808"],"eva|Y|辰淵_桃園客家文化館":["90807408-SCSD03170"],"eva|T|CITYLINK 內湖店停車場":["TPE1032",["90807408-CCP06044"]],"tail|T|自來水園區-水岸快充站":["TPE0646",["90505425-C0104-2"]],"tail|T|福林超充站":["TPE0514",["90505425-C0095-1","90505425-C0095-2"]],"tail|T|台北自來水-辛亥水安停車場快充站":["TPE1593",["90505425-C0112-2"]],"ich|T|新生高架(錦州街-民權東路)":["TPE0386U07",["33029464-C031511","33029464-C031512","33029464-C031611","33029464-C031612"]],"ich|T|內湖污水處理廠附屬公園停車場":["TPE1169",["33029464-C031421","33029464-C031422"]],"tsl|T|臺大綜合體育館":["TPE0201U01",["42861108-C318611B-1","42861108-C318611C-1","42861108-C318612B-1","42861108-C318612C-1"]],"tsl|T|臺灣大學辛亥停車場":["TPE0880",["42861108-C133851A-1"]],"star|N|星舟x城市車旅_三重冠德心天匯":["90148497-S1240"],"star|N|iFG遠雄廣場汐止":["90148497-S1215"],"evo|N|國立臺北大學":["85051710-S639"],"evo|N|迪卡儂新北三重店":["85051710-S30"],"evo|K|基隆微風東岸":["85051710-S630"],"evo|Y|中壢服務區":["85051710-S577"],"upw|K|基隆中山站":["cb15501d-063d-4894-8468-07112a0537bb"],"tail|N|板橋遠百中山店":["90505425-S58665"],"tail|Y|全聯桃園龍泉快充站":["90505425-S47517"],"ich|N|石碇服務區(國5)":["33029464-S0329"],"tsl|N|三峽學成路":["42861108-S9e864926-d6fd-4100-929e-27498da60fb2"],"tsl|N|愛買三重店":["42861108-S5f440307-00e3-4c34-a2a1-f66f48123618"],"tsl|N|中和環球購物中心":["42861108-S543408c0-ad77-4f2c-af34-6bbbf4175c31"],"tsl|N|土城日月光廣場":["42861108-Sbe38b430-6d41-40e7-bc9d-d0f913b1f36a"],"tsl|N|新店彭園婚宴會館":["42861108-S09bf3b8f-8fe9-44d3-be15-2a0cf5891db6"],"tsl|N|新莊榮富國小":["42861108-Sf90c9fd9-843b-4573-bba4-96b5740c6ab9"],"tsl|N|林口亞昕福朋喜來登":["42861108-S32202"],"tsl|N|汐止日月光":["42861108-Sd70033ee-9101-425a-adb5-919c788f5dbc"],"tsl|N|淡水滬尾藝文園區":["42861108-S945a1b98-3f8d-4da2-8de2-928295b1378d"],"tsl|Y|青埔環球購物中心":["42861108-S646afcff-1f16-451b-b1f9-a20f4618246c"],"tsl|Y|桃園八德":["42861108-S3c553ccb-0ea5-4c30-ae65-ff0c4f640cbf"],"tsl|Y|平鎮":["42861108-S82100783-bfa5-4029-b5cd-f997917b2e8b"],"tsl|Y|中山路":["42861108-S8048907d-ff53-4e4f-97a7-68193debfe69"],"tsl|Y|大業路小北百貨":["42861108-Scdec705b-4545-4398-a4ea-6f533c0979f2"],"tsl|Y|全聯楊梅三元店":["42861108-Sc7b7e95d-4f85-4ebb-a4c9-95dc7e03ef1e"],"tsl|Y|楊梅郭元益":["42861108-Se0ada6fa-be79-4e48-a389-f9c3bf67f149"],"tsl|Y|南崁台茂購物中心":["42861108-S9550"],"tsl|Y|龍潭三林全聯":["42861108-S4b775a57-e08d-4903-9650-be934c4aba51"],"tsl|Y|龜山":["42861108-S45382df8-11c7-4caf-a779-80a254ab852a"]};
+/* 個別站費率（TDX 業者申報與清單備註，2026-12-27）；沒列到的站用品牌費率 */
+const RT={"eva|N|新北錦和運動公園地下停車場":"8.0","eva|N|新北中洲平面停車場":"8.0","eva|N|新北台65高架橋下停車場":"8.0","eva|N|新北華東平面停車場":"8.0","eva|N|新北華翠橋下平面停車場":"8.0","eva|N|新北三鶯轉運站平面停車場":"8.0","eva|N|新北芳洲平面停車場":"8.3","eva|N|新北龍形平面停車場":"8.3","eva|N|新北萬板高架橋下停車場":"8.3","eva|N|新北林口停五平面停車場":"8.3","eva|N|新北林口公車轉運站平面停車場":"8.3","eva|N|新北林口廣停一平面停車場":"8.3","eva|N|新北台貿三村平面停車場":"8.3","eva|N|新北建昇淡水行政中心":"8.3","eva|Y|桃園中壢光影電影館旁停車場":"8.3","eva|Y|桃園中鑄停車場":"8.3","eva|Y|桃園振興段停車場":"8.3","eva|Y|桃園公園路、仁善二街路口停車場":"8.3","eva|Y|桃園月眉停車場":"8.3","eva|Y|桃園東龍停車場":"8.3","eva|Y|桃園中原國小地下停車場":"8.0–8.3","eva|Y|桃園中壢國小地下停車場":"8.0–8.3","eva|Y|桃園中壢東寮平面停車場":"8.0–8.3","eva|Y|桃園中央地下停車場":"8.0–8.3","eva|Y|桃園雙嶺停車場":"8.0–8.3","eva|Y|桃園竹圍漁港停車場":"8.0–8.3","eva|Y|桃園大興平面停車場":"8.0–8.3","eva|Y|桃園貿東停車場":"8.0–8.3","eva|N|力揚_新北中和安邦青年社會住宅":"7.0–8.0","eva|N|新北南亞科技研發大樓停車場":"7.8–8.3","eva|Y|高鐵桃園停車場":"8.3–9.0","eva|Y|桃園坤慶停車場":"5.0–6.9","eva|Y|辰淵_桃園客家文化館":"10.0","eva|T|CITYLINK 內湖店停車場":"9.8","eva|Y|桃園台茂購物中心立體停車場":{"h":[[11,"8.4"],[24,"9.8"]]},"evo|N|迪卡儂新北三重店":"8.8","evo|K|基隆微風東岸":"8.5–8.8","evo|Y|中壢服務區":{"r":["10.0","12.5","10.0"]},"upw|K|基隆中山站":{"r":["9.9","9.9","9.9"],"n":"會員價；非會員 11.0 元"},"tail|N|板橋遠百中山店":"8.0","ich|T|新生高架(錦州街-民權東路)":"8.0","ich|T|內湖污水處理廠附屬公園停車場":"8.0","ich|N|石碇服務區(國5)":{"r":["9.2","9.2","9.2"],"n":"服務區價；iCharging 公告費率 12 元"},"upw|T|臺北中山台隆賓士站":"12.0","upw|N|新北三重德冠賓士站":"12.0","upw|N|新北中和賓航賓士站":"12.0"};
 /* r = 非夏月每度參考價 [平日離峰, 平日尖峰, 假日] */
 const BR={
  npc:{n:"全國特急電",s:"特急",ios:"6450659695",and:"tw.com.npcgas.ev.member",r:["5.9","12.9","5.9"],t:"單次滿 30 度送手工蠟洗車（限同車同站）"},
@@ -406,9 +414,19 @@ function shown(){
   if(origin){L.forEach(s=>s.km=km(origin.lat,origin.lon,s.lat,s.lon));L.sort((a,b)=>a.km-b.km)}else L.forEach(s=>s.km=null);
   return L;
 }
-/* ---- 費率（非夏月、平日尖峰 15–21 時） ---- */
-function rateNow(s){const r=BR[s.b].r,d=new Date(),md=(d.getMonth()+1)*100+d.getDate();if(!r||(md>=516&&md<=1015))return"";const w=d.getDay(),h=d.getHours();
-  return w===0||w===6?`假日 ${r[2]} 元/度`:h>=15&&h<21?`尖峰 ${r[1]} 元/度`:`離峰 ${r[0]} 元/度`}
+/* ---- 目前費率（非夏月；平日尖峰 15–21 時；元旦算假日） ---- */
+const hol=d=>d.getDay()%6===0||(d.getMonth()===0&&d.getDate()===1);
+function rateAt(s,d){const x=RT[s.id],h=d.getHours(),md=(d.getMonth()+1)*100+d.getDate();
+  if(typeof x==="string")return{p:x,k:"固定費率"};
+  if(x&&x.h){const z=x.h.find(z=>h<z[0]);return{p:z[1],k:"時段費率"}}
+  const r=x&&x.r||BR[s.b].r;if(!r||(!x&&md>=516&&md<=1015))return null;
+  if(r[0]===r[1]&&r[1]===r[2])return{p:r[0],k:"固定費率"};
+  if(hol(d))return s.b==="evo"&&!x&&d.getDay()===6&&h<7?{p:r[0],k:"離峰"}:{p:r[2],k:"假日"};
+  return h>=15&&h<21?{p:r[1],k:"尖峰",hi:1}:{p:r[0],k:"離峰"}}
+function rateNext(s){const n=new Date(),a=rateAt(s,n);if(!a)return"";for(let i=1;i<=30;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+i),b=rateAt(s,d);if(b&&b.p!==a.p)return`${d.getDate()===n.getDate()?"今天":"明天"} ${d.getHours()}:00 起 ${b.p} 元（${b.k}）`}return""}
+function rateRow(s){const a=!s.bld&&rateAt(s,new Date());return a?`<div class="p${a.hi?" hi":""}">${a.p}<small>元/度 ${a.k==="固定費率"||a.k==="時段費率"?"":a.k}</small></div>`:`<div class="p na">${s.bld?"":"費率看 App"}</div>`}
+function rateBox(s){const a=rateAt(s,new Date()),x=RT[s.id],r=x?x.r:BR[s.b].r;if(!a)return`<div class="now"><p>${s.b==="tsl"?"非 Tesla 的充電價格由 Tesla App 顯示，會高於車主價。":"這一站的費率請看 App。"}</p></div>`;
+  return`<div class="now"><p>目前費率（${a.k}）</p><b${a.hi?' class="hi"':""}>${a.p} <small>元/度</small></b><p>${rateNext(s)||"全天同價"}${r&&a.k!=="固定費率"?`<br>離峰 ${r[0]}｜尖峰 ${r[1]}｜假日 ${r[2]}`:""}${x&&x.n?"<br>"+x.n:""}<br>${x?"依這一站申報的費率":"依品牌公告費率"}，2026-12-27 資料</p></div>`}
 /* ---- 連結 ---- */
 function dest(s){if(s.ok)return s.lat+","+s.lon;
   if(s.pub&&/\d+(-\d+)?(之\d+)?號/.test(s.ad))return s.ad.replace(/[（(].*?[)）]/g,"").replace(/~\d+號/,"號").replace(/號.*$/,"號");
@@ -419,35 +437,34 @@ function appURL(k){const b=BR[k];if(iOS&&sc.has(k)&&b.ios)return"shortcuts://run
 const appName=k=>BR[k].web?"星舟 LINE":(BR[k].app||BR[k].n)+" App";
 /* 捷徑網址要在原頁開啟；一般網址另開 */
 const ext=u=>/^https/.test(u)?` href="${esc(u)}" target="_blank" rel="noopener"`:` href="${esc(u)}"`;
-/* ---- 槍況文字 ---- */
-const stale=s=>s.live&&s.live.t&&Date.now()-s.live.t>36e5;
+/* ---- 槍況文字：t=資料時間，c=最後一次狀態變動 ---- */
+const stale=s=>!!s.live&&Date.now()-s.live.t>36e5;
 function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?"剛剛":m<60?m+" 分鐘前":m<1440?Math.round(m/60)+" 小時前":Math.round(m/1440)+" 天前"}
-function liveHTML(s){const v=s.live;
+function liveHTML(s,full){const v=s.live;
   if(s.bld)return"<span>建置中，尚未開放</span>";
-  if(!v)return`<span>${got.has(s.reg)?"業者未提供即時槍況，請看 App":liveMsg?"槍況尚未更新":"即時槍況未連線"}</span>`;
-  if(stale(s))return`<span>槍況過舊（${ago(v.t)}），請看 App</span>`;
-  const when=v.t?"，"+ago(v.t):"";
-  if(v.free>0)return`<span class="ok">CCS2 空 ${v.free}／${v.all} 槍${when}</span>`;
-  return`<span class="no">${v.busy?"CCS2 使用中，無空槍":"CCS2 故障或停用"}（${v.all} 槍）${when}</span>`}
+  if(!v)return`<span>${!LV[s.id]||got.has(s.reg)?"業者未公開即時槍況，請看 App":busy?"正在查詢槍況":"槍況尚未更新"}</span>`;
+  if(stale(s))return`<span>槍況是 ${ago(v.t)}的資料，請重新整理</span>`;
+  const more=full?`<span>共 ${v.all} 支 CCS2：空 ${v.free}、使用中 ${v.busy}${v.bad?`、停用 ${v.bad}`:""}。${ago(v.t)}更新${v.c&&Date.now()-v.c>216e5?`；業者上次回報狀態變動是 ${ago(v.c)}`:""}</span>`:"";
+  return(v.free>0?`<span class="ok">有空位，CCS2 空 ${v.free}／${v.all}</span>`:v.busy?`<span class="no">使用中，CCS2 無空槍（共 ${v.all}）</span>`:`<span class="no">CCS2 停用或未連線（共 ${v.all}）</span>`)+more}
 const spec=s=>[s.kw?(s.b==="upw"?`全站 ${s.kw} kW`:`${s.kw} kW`):"功率未公開",s.cc===1?(s.gun?`CCS2 ${s.gun} 槍`:"有 CCS2"):s.cc===0?"沒有 CCS2":"接頭未確認"].join("，");
 /* ---- 清單 ---- */
-function row(s,i){return`<div class="row${i===0&&origin&&!query?" first":""}"><div class="d">${s.km==null?"–":dTxt(s)}<small>${s.km==null?"":dU(s)}</small></div><button class="m" data-s="${s.i}"><b>${esc(s.n)}</b><span>${esc(BR[s.b].n)}，${esc(s.dist||CITY[s.c][0])}</span><span>${spec(s)}</span>${liveHTML(s)}</button><a class="go"${ext(nav(s))} aria-label="導航到${esc(s.n)}">導航</a></div>`}
+function row(s,i){return`<div class="row${i===0&&origin&&!query?" first":""}"><div class="d">${s.km==null?"–":dTxt(s)}<small>${s.km==null?"":dU(s)}</small></div><button class="m" data-s="${s.i}"><b>${esc(s.n)}</b><span>${esc(BR[s.b].n)}，${esc(s.dist||CITY[s.c][0])}</span><span>${spec(s)}</span>${liveHTML(s)}</button><div class="r">${rateRow(s)}<a class="go"${ext(nav(s))} aria-label="導航到${esc(s.n)}">導航</a></div></div>`}
 let last=[];
 function draw(){
   const L=last=shown();
-  $("rows").innerHTML=(L.length?L.slice(0,limit).map(row).join(""):`<p class="foot">沒有符合條件的站點。<button class="txt" data-clear>清除篩選</button></p>`)+(L.length>limit?`<button class="more" id="more">再顯示 20 站（共 ${L.length} 站）</button>`:"")+`<p class="foot">距離為直線距離。顯示「約」的站沒有精確座標，位置為推估，可能差數百公尺到 1、2 公里；導航時會改用地址或站名搜尋。</p>`;
+  $("rows").innerHTML=(L.length?L.slice(0,limit).map(row).join(""):`<p class="foot">沒有符合條件的站點。<button class="txt" data-clear>清除篩選</button></p>`)+(L.length>limit?`<button class="more" id="more">再顯示 20 站（共 ${L.length} 站）</button>`:"")+`<p class="foot">費率是依現在時段換算的參考價（2026-12-27 資料），國定假日與優惠以 App 為準。距離為直線距離。顯示「約」的站沒有精確座標，位置為推估，可能差數百公尺到 1、2 公里；導航時會改用地址或站名搜尋。</p>`;
   $("chips").innerHTML=[["mine","我的車可用"],["free","有空槍"],["fast","180 kW 以上"],["fav","收藏"]].map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${F[k]}">${t}</button>`).join("")+Object.keys(BR).map(k=>`<button class="chip" data-b="${k}" aria-pressed="${F.b===k}">${BR[k].n}</button>`).join("");
   $("sub").textContent=(from==="gps"?`GPS 定位中，誤差約 ${Math.round(me.acc)} 公尺`:from==="map"?"以地圖中心排序":"尚未定位")+(liveMsg?"｜"+liveMsg:"");
   M&&M.pins(L);
 }
 function say(h){$("msg").innerHTML=h}
 /* ---- 站點詳情 ---- */
-function open(s){sel=s.i;const u=appURL(s.b),r=rateNow(s);
-  $("sheet").innerHTML=`<button class="x" data-close>關閉</button><div style="padding-right:48px"><h2>${esc(s.n)}</h2><p>${esc(BR[s.b].n)}${s.km!=null?`，直線 ${dTxt(s)} ${dU(s)}`:""}</p></div><div class="row" style="padding:0;border:0;display:block">${liveHTML(s)}</div>
+function open(s){sel=s.i;const u=appURL(s.b);
+  $("sheet").innerHTML=`<button class="x" data-close>關閉</button><div style="padding-right:48px"><h2>${esc(s.n)}</h2><p>${esc(BR[s.b].n)}${s.km!=null?`，直線 ${dTxt(s)} ${dU(s)}`:""}</p></div><div class="row" style="padding:0;border:0;display:block;font-size:18px">${liveHTML(s,1)}</div>${s.bld?"":rateBox(s)}
   <a class="go" style="font-size:18px;min-height:54px"${ext(nav(s))}>用 Google 地圖導航</a>
   <div class="two"><a class="open"${ext(u)}>開啟${esc(appName(s.b))}</a><button class="chip" style="border-radius:8px;min-height:48px" data-fav="${s.i}" aria-pressed="${fav.has(s.id)}">${fav.has(s.id)?"已收藏":"加入收藏"}</button></div>
   ${/限租戶/.test(s.n)?`<p class="no">這一站僅限大樓租戶使用。</p>`:""}${s.cc===1&&s.b==="tsl"&&!s.topen&&!s.bld?`<p class="no">這一站未開放非 Tesla 車輛。</p>`:s.cc===0?`<p class="no">這一站沒有 CCS2，不能直接充。</p>`:s.cc<0&&!s.bld?`<p class="no">接頭資料未公開，出發前先用 App 確認有 CCS2。</p>`:""}
-  <dl><dt>地址</dt><dd>${esc(s.ad)}${s.pub===0?"（門牌未公開）":s.pub===2?"（依 EVOASIS 官網補充）":""} <button class="txt" data-copy="${esc(s.ad)}">複製</button></dd><dt>規格</dt><dd>${spec(s)}</dd>${r?`<dt>參考費率</dt><dd>現在${r}，以 App 為準</dd>`:""}<dt>品牌說明</dt><dd>${esc(BR[s.b].t)}</dd>${s.note?`<dt>清單備註</dt><dd>${esc(s.note)}</dd>`:""}</dl>`;
+  <dl><dt>地址</dt><dd>${esc(s.ad)}${s.pub===0?"（門牌未公開）":s.pub===2?"（依 EVOASIS 官網補充）":""} <button class="txt" data-copy="${esc(s.ad)}">複製</button></dd><dt>規格</dt><dd>${spec(s)}</dd><dt>品牌說明</dt><dd>${esc(BR[s.b].t)}</dd>${s.note?`<dt>清單備註</dt><dd>${esc(s.note)}</dd>`:""}</dl>`;
   if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0;M&&M.focus(s)}
 /* ---- App 與費率頁 ---- */
 function apps(){$("apps").innerHTML=`<h2>充電 App</h2><p>${iOS?"已安裝時，App Store 頁面會出現「打開」。設定捷徑後可一按直達。":AND?"已安裝時，Play 商店頁面會出現「開啟」。":"用手機開啟本頁，可前往對應的 App。"}</p>`+Object.keys(BR).map(k=>{const b=BR[k],n=S.filter(s=>s.b===k&&s.use).length;return`<div class="app"><div><h3>${b.n}${b.app&&b.app!==b.n?`（${b.app}）`:""}</h3><span>${b.r?`離峰 ${b.r[0]}｜尖峰 ${b.r[1]}｜假日 ${b.r[2]} 元/度`:"費率依站點"}<br>${esc(b.t)}<br>你的車可用 ${n} 站</span></div><a class="open"${ext(appURL(k))}>${b.web?"開啟 LINE":"開啟 App"}</a></div>`}).join("")+`<p>費率為 2026-12-27 清單的非夏月價格；平日尖峰多為 15:00–21:00。實際價格以各 App 為準。</p>`;
@@ -499,7 +516,7 @@ function gps(){
   wid=navigator.geolocation.watchPosition(p=>{
     me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};if(M)M.user(me);if(from==="map")return;
     const first=from!=="gps";from="gps";if(first)say("");
-    if(first||!lastSort||km(lastSort.lat,lastSort.lon,me.lat,me.lon)>.05){origin=lastSort={...me};draw();if(first){fit();fixGeo()}if(first||LS.get("tdx",null))live();
+    if(first||!lastSort||km(lastSort.lat,lastSort.lon,me.lat,me.lon)>.05){origin=lastSort={...me};draw();if(first){fit();fixGeo()}live();
       const n=last[0];if(first&&n&&n.km>60)say("你目前不在北北基桃範圍內，最近的站也超過 60 公里。")}
   },e=>{if(from!=="gps")say(e.code===1?(iOS?"定位未開啟。請到 iPhone「設定」→「隱私權與安全性」→「定位服務」→「Safari 網站」允許，再按「重新定位」。":"定位權限被拒絕。請在瀏覽器的網站設定允許位置，再按「重新定位」。"):"暫時收不到 GPS 訊號。可移動地圖後按「以地圖中心找站」。");draw()},{enableHighAccuracy:true,maximumAge:1e4,timeout:2e4})}
 
@@ -509,55 +526,47 @@ async function req(u,o){const c=new AbortController(),k=setTimeout(()=>c.abort()
 async function token(id,sec){let t=LS.get("tok",null);if(t&&t.id===id&&t.x>Date.now()+6e4)return t.v;
   const r=await req(T+"/auth/realms/TDXConnect/protocol/openid-connect/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"client_credentials",client_id:id,client_secret:sec})});
   if(!r.ok)throw Error(r.status===400||r.status===401?"金鑰不正確":"TDX 登入失敗（"+r.status+"）");const j=await r.json();LS.set("tok",{id,v:j.access_token,x:Date.now()+(j.expires_in||3600)*1e3});return j.access_token}
-async function tdx(path,tk){for(let i=0;i<3;i++){const r=await req(`${T}/api/basic/v1/EV/${path}?$format=JSON`,{headers:{authorization:"Bearer "+tk}});if(r.ok)return r.json();if(r.status===401)LS.del("tok");if(r.status!==429)throw Error("TDX 回應 "+r.status);await wait(3e3*(i+1))}throw Error("TDX 查詢次數已達上限，請稍後再試")}
+async function tdx(path,tk){for(let i=0;i<3;i++){const r=await req(`${T}/api/basic/v1/EV/${path}?$format=JSON`,tk?{headers:{authorization:"Bearer "+tk}}:{});if(r.ok)return r.json();if(r.status===401)LS.del("tok");if(!tk&&(r.status===401||r.status===403||r.status===429))throw Error("今天的免金鑰查詢次數已用完，可到設定填入免費金鑰");if(r.status!==429)throw Error("TDX 回應 "+r.status);await wait(3e3*(i+1))}throw Error("TDX 查詢次數已達上限，請稍後再試")}
 const reg=g=>g==="F"?"Freeway/ServiceArea":"City/"+CITY[g][1];
-const norm=t=>String(t||"").replace(/臺/g,"台").replace(/EVALUE|EVOASIS|U-POWER|TAIL|特爾|星舟|建置中/gi,"").replace(/[\s_\-－・·.()（）]/g,"");
-const road=t=>{const x=String(t||"").replace(/臺/g,"台").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/(\d)段/g,(m,d)=>"零一二三四五六七八九"[d]+"段").replace(/\s/g,"");const m=x.match(/([\u4e00-\u9fff]{2,5}?(?:大道|路|街)(?:[一二三四五六七八九]段)?)((?:\d+巷)?(?:\d+弄)?\d+)(?:[-之]\d+)?號/);return m?m[1].replace(/^.*[市區]/,"")+m[2]:""};
-function addr(x){const a=x.Location&&x.Location.Address,p=x.Location&&x.Location.Place;return a?[a.Road,a.Lane,a.Alley,a.No].join(""):p?p.POI||"":""}
-/* 把 TDX 站點對到清單；回傳 站索引→TDX 站碼 */
-function match(g,X){const out={},used=new Set(),mine=S.filter(s=>s.reg===g),by=new Map(X.map(x=>[x.StationID,x]));
-  const take=(s,x)=>{out[s.i]=x.StationID;used.add(x.StationID)};
-  mine.forEach(s=>{if(s.tid&&by.has(s.tid))take(s,by.get(s.tid))});
-  mine.forEach(s=>{if(out[s.i])return;const ops=BR[s.b].op,nm=norm(s.n),rd=road(s.ad);let best=null,bs=0;
-    for(const x of X){if(used.has(x.StationID))continue;const nx=norm(x.StationName&&x.StationName.Zh_tw),same=ops?ops.includes(String(x.OperatorID)):String((x.StationName||{}).Zh_tw).includes(BR[s.b].n.slice(0,2)),d=km(s.lat,s.lon,+x.PositionLat,+x.PositionLon);if(!(d<6))continue;let p=0;
-      if(nx&&nx===nm)p+=4;else if(nx.length>3&&nm.length>3&&(nx.includes(nm)||nm.includes(nx)))p+=2;
-      if(rd&&rd===road(addr(x)))p+=3;if(s.ok&&d<.12)p+=1.5;if(same)p+=1.5;
-      if(!same&&s.b!=="ich"&&p<7)continue;if(p>bs){bs=p;best=x}}
-    if(best&&bs>=4.5)take(s,best)});
-  return out}
 function applyPos(p){for(const[id,v]of Object.entries(p)){const s=S.find(s=>s.id===id);if(s&&!s.ok&&km(v[0],v[1],s.lat,s.lon)<8){s.lat=v[0];s.lon=v[1];s.ok=1}}}
-async function index(g,tk){const c=LS.get("ix_"+g,null);if(c&&c.ver===1&&Date.now()-c.at<3*864e5)return c;
-  const X=(await tdx("Station/"+reg(g),tk)).Stations||[];await wait(400);const C=(await tdx("Connector/"+reg(g),tk)).Connectors||[];await wait(400);
-  const mt=match(g,X),sid={},pos={},cn={};for(const[i,id]of Object.entries(mt)){(sid[id]=sid[id]||[]).push(S[i].id);const x=X.find(x=>x.StationID===id),s=S[i];if(!s.ok&&+x.PositionLat>21&&+x.PositionLat<27)pos[s.id]=[+x.PositionLat,+x.PositionLon]}
-  C.forEach(c=>{if(sid[c.StationID])cn[c.ConnectorID]=[c.StationID,c.Type]});const r={ver:1,at:Date.now(),sid,pos,cn};LS.set("ix_"+g,r);return r}
-let busy=false;
+/* 免金鑰：TDX 開放瀏覽器直接查詢，但每個網路位址每天有次數上限，所以只查附近縣市並暫存結果 */
+const today=()=>new Date().toDateString();
+const used=()=>{const u=LS.get("use",null);return u&&u.d===today()?u.n:0};
+let busy=false,again=0;
+async function pull(g,tk){
+  if(!tk){if(used()>=45)throw Error("今天的免金鑰查詢次數已用完，可到設定填入免費金鑰");LS.set("use",{d:today(),n:used()+1})}
+  const J=await tdx("ConnectorLiveStatus/"+reg(g),tk),M2=S.filter(s=>s.reg===g&&LV[s.id]),by={},cn={},R={};
+  M2.forEach(s=>{by[LV[s.id][0]]=s.id;(LV[s.id][1]||[]).forEach(c=>cn[c]=s.id)});
+  for(const x of J.LiveStatuses||[]){const id=cn[x.ConnectorID]||(x.ConnectorType===2?by[x.StationID]:0);if(!id)continue;const v=R[id]=R[id]||{free:0,busy:0,bad:0,all:0,c:0};v.all++;x.ConnectorStatus===1?v.free++:x.ConnectorStatus===2?v.busy++:v.bad++;v.c=Math.max(v.c,Date.parse(x.LastUpdateTime)||0)}
+  const at=Date.now(),t=Date.parse(J.UpdateTime)||at;for(const k in R)R[k].t=t;const r={at,R};LS.set("rg_"+g,r);return r}
+const put=(g,r)=>{got.add(g);liveAt=Math.max(liveAt,r.at);S.forEach(s=>{if(s.reg===g)s.live=r.R[s.id]||null})};
 async function live(force,test){
-  const k=LS.get("tdx",null);if(!k){liveMsg="";if(!LS.get("hint",0))say('想看即時空槍數？填入免費的 TDX 金鑰即可。<button data-goset>前往設定</button>　<button data-hint>先不用</button>');return}
-  if(busy||(!force&&Date.now()-liveAt<15e4&&last.slice(0,20).every(s=>got.has(s.reg))))return;busy=true;liveMsg="更新槍況中";draw();
-  try{const tk=await token(k.id,k.s),near=(last.length&&!F.free?last:S.filter(s=>s.use&&(!F.b||s.b===F.b)).sort((a,b)=>origin?km(origin.lat,origin.lon,a.lat,a.lon)-km(origin.lat,origin.lon,b.lat,b.lon):0)).slice(0,Math.max(20,limit));
-    const G=test?["T"]:[...new Set(near.map(s=>s.reg))];let hit=0;
-    for(const g of G){const ix=await index(g,tk);applyPos(ix.pos);
-      const J=await tdx("ConnectorLiveStatus/"+reg(g),tk),R={};
-      for(const x of J.LiveStatuses||[]){const c=ix.cn[x.ConnectorID],st=c?c[0]:ix.sid[x.StationID]?x.StationID:null;if(!st)continue;if((c?c[1]:x.ConnectorType)!==2)continue;const v=R[st]=R[st]||{free:0,busy:0,bad:0,all:0,t:0};v.all++;x.ConnectorStatus===1?v.free++:x.ConnectorStatus===2?v.busy++:v.bad++;v.t=Math.max(v.t,Date.parse(x.LastUpdateTime)||Date.parse(J.SrcUpdateTime)||0)}
-      got.add(g);S.filter(s=>s.reg===g).forEach(s=>s.live=null);
-      for(const[st,ids]of Object.entries(ix.sid))if(R[st])ids.forEach(id=>{const s=S.find(s=>s.id===id);if(s){s.live=R[st];hit++}});await wait(300)}
-    liveAt=Date.now();const d=new Date();liveMsg=`槍況 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;setTimeout(live,600);return hit}
-  catch(e){liveMsg="槍況更新失敗";if(test)throw e;say("槍況更新失敗："+esc(e.name==="AbortError"||e instanceof TypeError?"無法連到 TDX":e.message)+"。站點與導航不受影響。")}
-  finally{busy=false;draw();if($("dlg").open&&sel!=null)open(S[sel])}}
-setInterval(()=>{if(!document.hidden&&$("near").classList.contains("on")&&LS.get("tdx",null))live()},18e4);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LS.get("tdx",null))live()});
+  if(busy){if(force)again=1;return}
+  const k=LS.get("tdx",null),near=(F.free||!last.length?S.filter(s=>s.use&&(!F.b||s.b===F.b)).sort((a,b)=>origin?km(origin.lat,origin.lon,a.lat,a.lon)-km(origin.lat,origin.lon,b.lat,b.lon):0):last).slice(0,Math.max(40,limit));
+  const age=g=>{const r=LS.get("rg_"+g,null);return r?Date.now()-r.at:1/0},gap=g=>{const r=LS.get("rg_"+g,null),none=r&&!Object.keys(r.R).length;return test?0:none?36e5:force?6e4:k?15e4:57e4};
+  const all=test?["N"]:[...new Set(near.filter(s=>LV[s.id]).map(s=>s.reg))];
+  all.forEach(g=>{const r=LS.get("rg_"+g,null);if(r&&Date.now()-r.at<36e5)put(g,r)});
+  const G=all.filter(g=>age(g)>=gap(g));if(!G.length){stamp();draw();return}
+  busy=true;liveMsg="更新槍況中";draw();
+  try{const tk=k?await token(k.id,k.s):null;for(const g of G){put(g,await pull(g,tk));draw();await wait(350)}stamp();if(!test&&$("msg").dataset.e){$("msg").dataset.e="";say("")}}
+  catch(e){liveMsg="槍況更新失敗";if(test)throw e;say("槍況更新失敗："+esc(e.name==="AbortError"||e instanceof TypeError?"無法連到交通部 TDX，可能是今天的免金鑰次數已滿或網路不穩":e.message)+"。站點、費率與導航不受影響。");$("msg").dataset.e=1}
+  finally{busy=false;draw();if($("dlg").open&&sel!=null)open(S[sel]);if(again){again=0;setTimeout(()=>live(),800)}}
+  return S.filter(s=>s.live).length}
+function stamp(){if(!liveAt){liveMsg="";return}const d=new Date(liveAt);liveMsg=`槍況 ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`}
+setInterval(()=>{if(!document.hidden&&$("near").classList.contains("on")){draw();live()}},18e4);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();live()}});
 
 /* ---- 操作 ---- */
 function show(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));if(v!=="near")apps()}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
-$("gps").onclick=()=>{show("near");gps();if(LS.get("tdx",null))live(true)};
+$("gps").onclick=()=>{show("near");gps();live(true)};
 $("lay").onclick=()=>{if(M)$("lay").textContent=M.layer()?"一般地圖":"衛星圖"};
-$("here").onclick=()=>{if(!M)return;origin=M.center();from="map";limit=20;say("目前以地圖中心排序。按「重新定位」可回到 GPS 位置。");draw();fixGeo();if(LS.get("tdx",null))live(true)};
+$("here").onclick=()=>{if(!M)return;origin=M.center();from="map";limit=20;say("目前以地圖中心排序。按「重新定位」可回到 GPS 位置。");draw();fixGeo();live()};
 $("q").oninput=e=>{query=e.target.value;limit=20;draw()};
 $("list").onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  if(d.s!=null)open(S[d.s]);else if(d.f){if(d.f==="free"&&!liveAt){say('「有空槍」需要即時槍況。<button data-goset>填入 TDX 金鑰</button>');return}F[d.f]=!F[d.f];lims()}else if(d.b){F.b=F.b===d.b?"":d.b;lims()}
+  if(d.s!=null)open(S[d.s]);else if(d.f){F[d.f]=!F[d.f];lims();if(d.f==="free")live()}else if(d.b){F.b=F.b===d.b?"":d.b;lims()}
   else if(t.id==="more"){limit+=20;draw()}else if("clear"in d){F={mine:true,free:false,fav:false,fast:false,b:""};query=$("q").value="";lims()}
-  else if("goset"in d)show("set");else if("hint"in d){LS.set("hint",1);say("")}};
+  else if("goset"in d)show("set")};
 function lims(){limit=20;LS.set("f",{...F,free:false});draw();$("list").scrollTop=0;fixGeo()}
 $("dlg").onclick=async e=>{if(e.target===$("dlg")||e.target.closest("[data-close]")){$("dlg").close();return}
   const f=e.target.closest("[data-fav]"),c=e.target.closest("[data-copy]");
@@ -567,14 +576,14 @@ $("dlg").onclose=()=>{sel=null;draw()};
 $("sc").onchange=e=>{const k=e.target.dataset.sc;e.target.checked?sc.add(k):sc.delete(k);LS.set("sc",[...sc]);apps()};
 const tk0=LS.get("tdx",null);if(tk0){$("tid").value=tk0.id;$("tsec").value=tk0.s}$("gkey").value=LS.get("gkey","");
 $("tsave").onclick=async()=>{const id=$("tid").value.trim(),s=$("tsec").value.trim(),m=$("tmsg");if(!id||!s){m.textContent="請填 Client Id 與 Client Secret。";return}
-  LS.del("tok");LS.set("tdx",{id,s});m.textContent="測試連線中，第一次約需 10 秒。";try{while(busy)await wait(300);const n=await live(true,true);m.textContent=`連線成功，台北市有 ${n} 站可顯示即時槍況。`;say("");live(true)}catch(e){m.textContent="連線失敗："+(e instanceof TypeError||e.name==="AbortError"?"無法連到 TDX，請檢查網路":e.message)+"。"}};
-$("tdel").onclick=()=>{["tdx","tok"].forEach(LS.del);$("tid").value=$("tsec").value="";S.forEach(s=>s.live=null);got.clear();liveAt=0;liveMsg="";$("tmsg").textContent="金鑰已清除。";draw()};
+  LS.del("tok");LS.set("tdx",{id,s});m.textContent="測試連線中，請稍候。";try{while(busy)await wait(300);const n=await live(true,true);m.textContent=`連線成功，已讀到 ${n} 站的即時槍況。`;say("");live(true)}catch(e){m.textContent="連線失敗："+(e instanceof TypeError||e.name==="AbortError"?"無法連到 TDX，請檢查網路":e.message)+"。"}};
+$("tdel").onclick=()=>{["tdx","tok"].forEach(LS.del);$("tid").value=$("tsec").value="";$("tmsg").textContent="金鑰已清除，改用免金鑰查詢。"};
 $("gsave").onclick=()=>{const k=$("gkey").value.trim();if(!k)return;LS.set("gkey",k);location.reload()};
 $("gdel").onclick=()=>{LS.del("gkey");location.reload()};
 if(!iOS)$("iosbox").hidden=true;
 /* 還原先前校正過的座標（Google 結果最多保留 30 天） */
-{const g=LS.get("geo",{});for(const k in g)if(Date.now()-g[k][2]>25*864e5)delete g[k];LS.set("geo",g);applyPos(g);["T","N","K","Y","F"].forEach(r=>{const c=LS.get("ix_"+r,null);if(c&&c.pos)applyPos(c.pos)})}
-apps();draw();startMap();gps();if(!LS.get("hint",0)||LS.get("tdx",null))live();
+{const g=LS.get("geo",{});for(const k in g)if(Date.now()-g[k][2]>25*864e5)delete g[k];LS.set("geo",g);applyPos(g)}
+apps();draw();startMap();gps();setTimeout(live,2500);
 </script>
 </body>
 </html>
