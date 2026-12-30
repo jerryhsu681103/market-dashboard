@@ -179,6 +179,9 @@ function spark(vals,{w=300,h=60,fill=true,color}={}){
   const a=fill?`<path d="${d}L${w},${h}L0,${h}Z" fill="${c}" opacity=".12"/>`:"";
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="height:${h}px">${a}<path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
 }
+// 資料日＝整理當天、且整理時間早於當地收盤（台北時間）→ 是盤中價，不是收盤
+const CLOSE={"^TWII":"13:35","^N225":"14:35","^KS11":"14:35","000001.SS":"15:05","^HSI":"16:15","^NSEI":"18:05"};
+const intraday=(sym,date)=>{const g=B.generated_at||"";return !!date&&g.slice(0,10)===date&&g.slice(11,16)<(CLOSE[sym]||"24:00")};
 function posBar(p){return p==null?"":`<div class="bar" style="height:4px;margin:4px 0 2px"><i style="left:calc(${p}% - 1px);height:10px;top:-3px"></i></div>`}
 
 async function load(){
@@ -200,7 +203,7 @@ function render(){
   // 台股
   const t=m.taiex;
   if(t){
-    $("#taiexCard").innerHTML=`<h2>台股加權指數 <small>${esc(t.date)} 收盤</small></h2>
+    $("#taiexCard").innerHTML=`<h2>台股加權指數 <small>${intraday("^TWII",t.date)?`<b style="color:var(--orange)">盤中</b> ${esc(B.generated_at.slice(5))}・非收盤`:esc(t.date)+" 收盤"}</small></h2>
     <div><span class="big">${fmt(t.last,0)}</span> <b class="${cls(t.chg1d)}" style="font-size:22px">${arrow(t.chg1d)}${pct(t.chg1d,2).replace("+","")}</b> <span class="mut">比前一個交易日</span></div>
     <div class="kpis">${[["比昨天",t.chg1d],["近五天",t.chg5d],["近一個月",t.chg1m],["比一年前",t.chg1y]].map(([n,v])=>`<div class="kpi"><small>${n}</small><b class="${cls(v)}">${pct(v)}</b></div>`).join("")}</div>
     ${spark(t.series,{h:150})}
@@ -209,7 +212,7 @@ function render(){
     <div style="margin-top:6px">現在在一年區間的 <b style="font-size:18px">${t.pos52??"—"}%</b> 位置，屬於${esc(t.pos_label)}；離一年最高點 ${pct(t.from_high)}</div>`;
   } else $("#taiexCard").innerHTML=`<h2>台股加權指數</h2><div class="empty">行情尚未抓到（每天 07:10、13:45 自動更新）</div>`;
   // 全球 9 格
-  $("#world9").innerHTML=(m.world||[]).slice().sort((a,b)=>(a.sym==="^SOX")-(b.sym==="^SOX")).map(s=>`<div class="t9 ${s.sym==="^SOX"?"wide":""}"><div class="h"><span>${esc(s.name)}</span><b class="${cls(s.chg1d)}">${arrow(s.chg1d)}${pct(s.chg1d).replace("+","")}</b></div>
+  $("#world9").innerHTML=(m.world||[]).slice().sort((a,b)=>(a.sym==="^SOX")-(b.sym==="^SOX")).map(s=>`<div class="t9 ${s.sym==="^SOX"?"wide":""}"><div class="h"><span>${esc(s.name)}${intraday(s.sym,s.date)?` <small style="color:var(--orange)">盤中</small>`:""}</span><b class="${cls(s.chg1d)}">${arrow(s.chg1d)}${pct(s.chg1d).replace("+","")}</b></div>
     ${spark(s.series,{h:44})}${posBar(s.pos52)}<div class="f"><span class="${cls(s.chg5d)}">近五天 ${pct(s.chg5d)}</span><span>位置 ${esc(s.pos_label)}</span></div></div>`).join("")||`<div class="empty">行情尚未抓到</div>`;
   // AI
   const ac=m.ai_compare;
@@ -231,7 +234,7 @@ function renderFear(){
   const fp=v=>v==null?"—":(v*100>0?"+":"")+(v*100).toFixed(1)+"%";
   const tile=x=>{const worse=x.worse==="down"?x.d1<0:x.d1>0;const c=x.d1==null||x.d1===0?"":worse?"up":"dn";
     return `<div class="fti"><small>${esc(x.name)}</small><b>${x.value??"—"}</b><span class="${c}">較前日 ${x.d1==null?"—":(x.d1>0?"+":"")+x.d1}</span>${x.pct!=null?`<br>一年百分位 ${x.pct}`:""}${x.note?`<br>${esc(x.note)}`:""}</div>`};
-  $("#fearBody").innerHTML=`<div class="light"><div class="dot L-${esc(f.light)}"></div><div><b>${esc(f.light_zh)}</b><div class="mut">資料日 ${esc(f.date)}・綜合分數 ${f.panic_score}${f.changed?`（前一日 ${esc(f.prev_light)}）`:""}</div></div></div>
+  $("#fearBody").className="";$("#fearBody").innerHTML=`<div class="light"><div class="dot L-${esc(f.light)}"></div><div><b>${esc(f.light_zh)}</b><div class="mut">資料日 ${esc(f.date)}・綜合分數 ${f.panic_score}${f.changed?`（前一日 ${esc(f.prev_light)}）`:""}</div></div></div>
   <div class="ft">${(f.tiles||[]).map(tile).join("")}</div>
   ${spark((f.hist||[]).map(h=>h.s),{h:54,color:"#d68a0b"})}<div class="barl"><span>近 60 日綜合恐慌分數</span><span>${(f.hist||[]).slice(-1)[0]?.d||""}</span></div>
   <div class="adv"><b>進場規則：</b>${esc(f.advice?.headline||"")}<br>已執行 ${e.done??0} 批（${esc((e.recent_buys||[]).join("、"))}）・高點 ${e.peak??"—"}・下一批門檻 ≤ ${e.need??"—"}
@@ -247,7 +250,7 @@ function calEvents(){
   for(const w of (A.week_calendar||[])){
     const dt=w.date+"T"+(w.time||"00:00")+":00+08:00";
     const dup=ev.find(e=>e.c===w.c&&Math.abs(new Date(e.dt)-new Date(dt))<=20*60000&&e.imp>=2);
-    if(dup){ if(!dup.src.includes("分析")) dup.src.push("分析"); continue; }
+    if(dup&&dup.imp>=w.imp){ if(!dup.src.includes("分析")) dup.src=[...dup.src,"分析"]; continue; } // 自動來源的星等較低時，另列人工核對的重大事件
     ev.push({dt,c:w.c,title:w.event,imp:w.imp,actual:"",forecast:"",previous:"",src:["分析"],notime:!w.time});
   }
   return ev.sort((a,b)=>a.dt<b.dt?-1:1);
@@ -298,7 +301,7 @@ function renderAnalysis(){
   const a=A.analysis; if(!a){$("#anaBody").innerHTML="今日分析尚未產生";return;}
   const stale=A.date&&B.generated_at&&A.date<B.generated_at.slice(0,10);
   $("#anaMeta").textContent=`${A.date||""}・撰寫 ${A.written_at||""}・依據：${A.data_basis||""}`;
-  $("#anaBody").innerHTML=`${stale?`<div class="adv" style="border-color:#e0761b;background:#fff6ec">提醒：此分析日期（${esc(A.date)}）早於最新行情，今日新版尚未產生。</div>`:""}
+  $("#anaBody").className="";$("#anaBody").innerHTML=`${stale?`<div class="adv" style="border-color:#e0761b;background:#fff6ec">提醒：此分析日期（${esc(A.date)}）早於最新行情，今日新版尚未產生。</div>`:""}
   <div class="hl">結論：${esc(a.headline)}</div>
   <p>${esc(a.summary)}</p>
   <div class="two"><div>${(a.sections||[]).map(s=>`<h3>${esc(s.h)}</h3><ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`).join("")}</div>
