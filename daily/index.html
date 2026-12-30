@@ -90,6 +90,18 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px
 footer{color:var(--mut);font-size:12px;margin-top:10px;line-height:1.8}
 #stat{display:none;position:fixed;right:14px;top:56px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px #0002;font-size:12.5px;z-index:9;max-width:420px}
 .empty{color:var(--mut);font-size:13px;padding:10px 0}
+/* AI 融資 */
+#aifin{margin-bottom:10px}#aifin h3{margin:0 0 4px;font-size:14px}
+.afk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.afk div{border-radius:10px;padding:9px 12px;background:#fde3d5}.afk div:nth-child(1){background:#0B1929;color:#fff}.afk div:nth-child(1) b{color:#C9A961}.afk div:nth-child(3){background:#ccf3ea}.afk div:nth-child(4){background:#fdeec8}
+.afk b{display:block;font-size:24px;line-height:1.25}.afk small{display:block;font-size:12.5px}
+.afg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}.afg>div{min-width:0}
+.afs{display:flex;gap:2px;height:28px;margin:4px 0}.afs i{font-style:normal;border-radius:4px;color:#fff;font-weight:700;font-size:12.5px;line-height:28px;padding-left:7px;min-width:0;white-space:nowrap}
+.afl{font-size:12px;color:#555;margin-bottom:12px}.afl span{display:inline-block;margin-right:10px}.afl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.afu{list-style:none;margin:0;padding:0;font-size:13px}.afu li{padding:5px 0;border-bottom:1px solid var(--line)}.afu b{display:block}.afu span{color:#555}
+.aff{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;font-size:13px;margin-top:6px}.aff:hover{background:#f4f6ff}.aff i{font-style:normal;background:var(--red);color:#fff;border-radius:5px;padding:3px 7px;font-weight:700;font-size:11px}.aff small{color:var(--mut);display:block}
+@media (max-width:1200px){.afg{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.afk{grid-template-columns:1fr 1fr}.afg{grid-template-columns:1fr}.afk b{font-size:20px}}
 @media (max-width:1200px){.grid{grid-template-columns:1fr 1fr}.alerts{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.grid,.two{grid-template-columns:1fr}.alerts{grid-template-columns:1fr 1fr}.ft,.mac{grid-template-columns:repeat(2,1fr)}
 .kpis,.tiles9{grid-template-columns:repeat(2,1fr)}.big{font-size:34px}.one{flex-wrap:wrap}.one small{margin-left:0}.ai3{grid-template-columns:1fr}header h1{font-size:21px}.badge{margin-left:0}}
@@ -101,7 +113,7 @@ footer{color:var(--mut);font-size:12px;margin-top:10px;line-height:1.8}
   <h1>每日市場看板</h1>
   <span class="meta" id="meta">載入中…</span>
   <nav id="nav">
-    <a href="#world" class="on">今天的世界</a><a href="#fear">恐慌燈號</a><a href="#calendar">經濟日曆</a><a href="#analysis">當日分析</a>
+    <a href="#world" class="on">今天的世界</a><a href="#fear">恐慌燈號</a><a href="#calendar">經濟日曆</a><a href="#aifin">AI 融資</a><a href="#analysis">當日分析</a>
   </nav>
   <span class="badge" id="badge" onclick="toggleStat()">資料狀態</span>
 </header>
@@ -136,6 +148,11 @@ footer{color:var(--mut);font-size:12px;margin-top:10px;line-height:1.8}
   <div class="card"><h2>財經重點 <small id="macroDate"></small></h2><div class="mac" id="macro"></div><ul class="geo" id="fin"></ul></div>
 </div>
 
+<div class="card" id="aifin">
+  <h2>AI 與算力中心融資 <small id="afMeta"></small></h2>
+  <div id="afBody" class="empty">載入中…</div>
+</div>
+
 <div class="card ana" id="analysis">
   <h2>當日市場分析 <small id="anaMeta"></small></h2>
   <div id="anaBody" class="empty">載入中…</div>
@@ -151,7 +168,7 @@ const fmt=(v,d=2)=>v==null||isNaN(v)?"—":Number(v).toLocaleString("en-US",{min
 const pct=(v,d=1)=>v==null?"—":(v>0?"+":"")+Number(v).toFixed(d)+"%";
 const cls=v=>v==null?"":v>0?"up":v<0?"dn":"";
 const arrow=v=>v==null?"":v>0?"▲":v<0?"▼":"";
-let B={},A={},calImp=3,calCty="ALL";
+let B={},A={},F={},calImp=3,calCty="ALL";
 
 function spark(vals,{w=300,h=60,fill=true,color}={}){
   vals=(vals||[]).filter(v=>v!=null); if(vals.length<2) return "";
@@ -166,8 +183,8 @@ function posBar(p){return p==null?"":`<div class="bar" style="height:4px;margin:
 
 async function load(){
   const t="?t="+Date.now();
-  const [b,a]=await Promise.all([fetch("data/board.json"+t).then(r=>r.json()).catch(()=>({})),fetch("data/analysis.json"+t).then(r=>r.json()).catch(()=>({}))]);
-  B=b;A=a;render();
+  const [b,a,f]=await Promise.all([fetch("data/board.json"+t).then(r=>r.json()).catch(()=>({})),fetch("data/analysis.json"+t).then(r=>r.json()).catch(()=>({})),fetch("data/ai_finance.json"+t).then(r=>r.json()).catch(()=>({}))]);
+  B=b;A=a;F=f;try{renderAiFin()}catch(e){$("#afBody").textContent="AI 融資資料格式有誤，待下次更新修正"}render();
 }
 function render(){
   const m=B.markets||{};
@@ -290,9 +307,47 @@ function renderAnalysis(){
   <h3>本週觀察時點（台北時間）</h3><table>${(a.watch||[]).map(w=>`<tr><td style="white-space:nowrap"><b>${esc(w.when)}</b></td><td>${esc(w.what)}</td></tr>`).join("")}</table></div></div>
   <div class="disc">${esc(a.disclaimer||"")}</div>`;
 }
+// AI 與算力中心融資（data/ai_finance.json，單位：億美元）
+const AFC=["#257de0","#f47230","#00b894","#f2a600","#ee7fac"];
+const afT=(x,y,s,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.z||11}" fill="${o.c||"#666"}" text-anchor="${o.a||"middle"}" font-weight="${o.w||400}">${esc(s)}</text>`;
+const afD=(x,y,c,tip)=>`<g><title>${esc(tip)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#fff"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${c}"/></g>`;
+function afAxis(max,W,H,L,Yy){const st=max>8000?2500:2000;let o="";for(let v=0;v<=max;v+=st)o+=`<line x1="${L}" x2="${W-8}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="${v?"#e7e7e7":"#c2c2c2"}"/>`+afT(L-6,Yy(v)+4,fmt(v,0),{a:"end"});return o}
+function afCum(c){
+  const W=340,H=235,L=46,p=c.points,mx=Math.ceil(Math.max(...p.map(q=>q.value))*1.12/2000)*2000,Yy=v=>H-24-v/mx*(H-52);
+  const t0=Date.UTC(c.year,0,1),X=d=>L+(new Date(d+"T00:00:00Z")-t0)/(365*864e5)*(W-L-22);let o=afAxis(mx,W,H,L,Yy);
+  for(const m of [1,4,7,10])o+=afT(X(`${c.year}-${String(m).padStart(2,"0")}-01`),H-7,m+"月");
+  o+=`<line x1="${X(c.year+"-01-01")}" y1="${Yy(0)}" x2="${X(p[0].date)}" y2="${Yy(p[0].value)}" stroke="${AFC[0]}" stroke-width="1.5" stroke-dasharray="5 4"/><path fill="none" stroke="${AFC[0]}" stroke-width="2.5" d="M${p.map(q=>X(q.date).toFixed(1)+" "+Yy(q.value).toFixed(1)).join("L")}"/>`;
+  // 標籤由新到舊放置，水平距離不足就略過（數值仍可由提示看到）
+  let lx=1e9;const lab=new Set();for(let i=p.length-1;i>=0;i--){const x=X(p[i].date);if(lx-x>=30){lab.add(i);lx=x}}
+  p.forEach((q,i)=>{const x=X(q.date),y=Yy(q.value);o+=afD(x,y,AFC[0],`${q.date}：${fmt(q.value,0)} 億美元`);if(lab.has(i)){const dx=i===p.length-1?2:-8;o+=afT(x+dx,y-22,q.label,{z:10.5})+afT(x+dx,y-9,fmt(q.value,0),{z:12,c:"#191919",w:700})}});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c.year} 年累計融資曲線">${o}</svg>`}
+function afFan(f){
+  const W=340,H=235,L=46,mx=Math.ceil(Math.max(...f.map(q=>q.high))/2500)*2500,Yy=v=>H-24-v/mx*(H-44),X=i=>L+16+i*(W-L-48)/(f.length-1);let o=afAxis(mx,W,H,L,Yy);
+  o+=`<path fill="${AFC[1]}" fill-opacity=".15" d="M${f.map((q,i)=>X(i)+" "+Yy(q.high)).join("L")}L${f.map((q,i)=>X(i)+" "+Yy(q.low)).reverse().join("L")}Z"/>`;
+  for(let i=1;i<f.length;i++)o+=`<line x1="${X(i-1)}" y1="${Yy(f[i-1].base)}" x2="${X(i)}" y2="${Yy(f[i].base)}" stroke="${AFC[1]}" stroke-width="2.5" ${f[i].kind==="scenario"?'stroke-dasharray="6 4"':""}/>`;
+  f.forEach((q,i)=>{o+=afD(X(i),Yy(q.base),q.kind==="actual"?AFC[0]:AFC[1],`${q.year}：基準 ${fmt(q.base,0)}，低 ${fmt(q.low,0)}，高 ${fmt(q.high,0)}`)+afT(X(i),Yy(q.base)+20,fmt(q.base,0),{z:12,c:"#191919",w:700})+afT(X(i),H-7,q.year)});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每年新增融資與預估">${o}</svg>`}
+function afSeg(a){const s=a.reduce((n,q)=>n+q.value,0);
+  return `<div class="afs">${a.map((q,i)=>{const p=q.value/s*100;return `<i title="${esc(q.name)} ${fmt(q.value,0)} 億" style="flex:${q.value} 1 0;background:${AFC[i%5]};${i===3?"color:#111;":""}${p<8?"padding:0":""}">${p>=8?Math.round(p)+"%":""}</i>`}).join("")}</div><div class="afl">${a.map((q,i)=>`<span><i style="background:${AFC[i%5]}"></i>${esc(q.name)} ${fmt(q.value,0)}${q.value/s<.08?`（${Math.round(q.value/s*100)}%）`:""}</span>`).join("")}</div>`}
+function renderAiFin(){
+  const f=F;if(!f.cumulative){$("#afBody").textContent="AI 融資資料尚未抓到";return}
+  const c=f.cumulative[f.cumulative.length-1],src=i=>{const s=(f.sources||[]).find(q=>q.id===i);return s?` <a href="${esc(s.u)}" target="_blank" class="mut">來源↗</a>`:""};
+  $("#afMeta").textContent=`單位：億美元・統計截至 ${f.as_of}・最近查核 ${f.checked_at}`;
+  $("#afBody").className="";
+  $("#afBody").innerHTML=`<div class="hl" style="font-size:15px">${esc(f.headline)}</div>
+  <div class="afk">${f.kpis.map(k=>`<div><b>${esc(k.value)}</b><small>${esc(k.label)}</small><small style="opacity:.75">${esc(k.sub)}</small></div>`).join("")}</div>
+  <div class="afg">
+   <div><h3>${c.year} 年累計融資曲線</h3>${afCum(c)}<div class="mut" style="font-size:11.5px">${esc(c.source)}統計，不是每日公布；首個時點前的虛線僅為連線。</div></div>
+   <div><h3>每年新增融資與預估</h3>${afFan(f.forecast)}<div class="mut" style="font-size:11.5px">藍點為實際，橘線為基準，色帶為低至高情境。${esc(f.forecast_note)}</div></div>
+   <div><h3>融資工具 <small class="mut" style="font-weight:400">組成截至 ${esc(f.mix_as_of)}</small></h3>${afSeg(f.instruments)}<h3>借款人</h3>${afSeg(f.borrowers)}<h3>報告檔案</h3>${f.files.map(q=>`<a class="aff" href="${esc(q.url)}" target="_blank"><i>PDF</i><span><b>${esc(q.title)}</b><small>${esc(q.date)} 版・${esc(q.type)}</small></span></a>`).join("")}</div>
+   <div><h3>最新動態</h3><div class="adv" style="margin:0 0 4px"><b>查核結果：</b>${esc(f.check_result)}</div><ul class="afu">${f.updates.map(u=>`<li><b><span class="mut">${esc(u.date.slice(5).replace("-","/"))}</span> ${esc(u.title)}</b><span>${esc(u.desc)}</span>${src(u.src)}</li>`).join("")}</ul></div>
+  </div>
+  <h3 style="margin-top:12px">主要判讀</h3><ul style="margin:0;padding-left:20px">${f.takeaways.map(q=>`<li><b>${esc(q.h)}</b>${esc(q.t)}</li>`).join("")}</ul>
+  <div class="disc">來源：${f.sources.map(s=>`<a href="${esc(s.u)}" target="_blank">${esc(s.t)}</a>`).join("　")}</div>`;
+}
 function toggleStat(){const s=$("#stat");s.style.display=s.style.display==="block"?"none":"block"}
 // 導覽列標示目前區塊
-const secs=["world","fear","calendar","analysis"];
+const secs=["world","fear","calendar","aifin","analysis"];
 addEventListener("scroll",()=>{let cur="world";for(const id of secs){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<120)cur=id;}
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur));},{passive:true});
 load(); setInterval(load,15*60*1000);

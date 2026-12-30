@@ -1,0 +1,232 @@
+{
+ "as_of": "2026-12-17",
+ "checked_at": "2026-12-30 11:30",
+ "check_result": "公開來源未查到更新的美銀統計，沿用 12/17 數字；近日無新的大型簽約。",
+ "headline": "2026 年 AI 相關美元債務融資已達 6,580 億美元，2027 年可能升至約 8,600 億的發行高峰，之後逐年回落。大廠償付能力仍充裕，風險集中在依賴再融資的二線業者，以及表外長期租賃。",
+ "kpis": [
+  {
+   "label": "2026 年累計債務融資",
+   "value": "6,580 億",
+   "sub": "美銀統計，至 12/17",
+   "as_of": "2026-12-17",
+   "src": 1
+  },
+  {
+   "label": "2027–2030 融資基準推估",
+   "value": "約 2.6 兆",
+   "sub": "區間 2.1–3.2 兆",
+   "as_of": "2026-12-30",
+   "src": 1
+  },
+  {
+   "label": "AI 債務餘額",
+   "value": "約 1.5 兆",
+   "sub": "BIS 估計，2026 年中",
+   "as_of": "2026-06-30",
+   "src": 2
+  },
+  {
+   "label": "五大雲端未起租租賃",
+   "value": "約 1.28 兆",
+   "sub": "不在資產負債表內",
+   "as_of": "2026-11-30",
+   "src": 3
+  }
+ ],
+ "cumulative": [
+  {
+   "year": 2026,
+   "source": "美銀",
+   "points": [
+    {
+     "date": "2026-09-14",
+     "label": "9月中",
+     "value": 5680
+    },
+    {
+     "date": "2026-11-04",
+     "label": "11月初",
+     "value": 6320
+    },
+    {
+     "date": "2026-12-17",
+     "label": "12/17",
+     "value": 6580
+    }
+   ]
+  }
+ ],
+ "forecast": [
+  {
+   "year": 2026,
+   "low": 6580,
+   "base": 6580,
+   "high": 6580,
+   "kind": "actual"
+  },
+  {
+   "year": 2027,
+   "low": 6850,
+   "base": 8600,
+   "high": 9400,
+   "kind": "forecast"
+  },
+  {
+   "year": 2028,
+   "low": 5310,
+   "base": 6700,
+   "high": 7300,
+   "kind": "forecast"
+  },
+  {
+   "year": 2029,
+   "low": 4800,
+   "base": 6000,
+   "high": 7700,
+   "kind": "scenario"
+  },
+  {
+   "year": 2030,
+   "low": 4000,
+   "base": 5000,
+   "high": 7700,
+   "kind": "scenario"
+  }
+ ],
+ "forecast_note": "2027 年高值為摩根士丹利、2027–2028 年低值為美銀原值；基準值換算至與累計統計相同的範圍。2029–2030 年為情境推估，不是承諾。",
+ "mix_as_of": "2026-12-17",
+ "mix_total": 6580,
+ "instruments": [
+  {
+   "name": "投資級債券",
+   "value": 3090
+  },
+  {
+   "name": "私人信貸與雙邊",
+   "value": 2680
+  },
+  {
+   "name": "高收益債",
+   "value": 600
+  },
+  {
+   "name": "槓桿貸款",
+   "value": 210
+  }
+ ],
+ "borrowers": [
+  {
+   "name": "超大型雲端",
+   "value": 2070
+  },
+  {
+   "name": "資料中心業主",
+   "value": 1830
+  },
+  {
+   "name": "晶片與硬體",
+   "value": 1300
+  },
+  {
+   "name": "Neocloud",
+   "value": 960
+  },
+  {
+   "name": "電力及其他（約）",
+   "value": 400
+  }
+ ],
+ "takeaways": [
+  {
+   "h": "資金管道仍開放，但條件變嚴。",
+   "t": "投資級 AI 債自 11/3 起沒有新發行；AI 高收益債利差 538bp，非 AI 同級為 250bp。"
+  },
+  {
+   "h": "大廠開始以股權補足資金。",
+   "t": "Meta 宣布最高 950 億股權募資，Oracle 上半財年募得 298 億。"
+  },
+  {
+   "h": "證券化已延伸至 GPU 貸款，",
+   "t": "但第四季發行明顯降溫；資料中心 ABS＋CMBS 2026 年至 12/11 為 224 億，年減 16.5%。"
+  },
+  {
+   "h": "不同統計可互相印證。",
+   "t": "摩根士丹利估 2026 年約 6,670–6,700 億；高盛全球口徑至 11/27 為 7,050 億。範圍不同，不可相加。"
+  }
+ ],
+ "updates": [
+  {
+   "date": "2026-12-28",
+   "title": "TeraWulf 52.5 億票據交割",
+   "desc": "票面 10.25%、97.5 發行，2031 年到期。12/16 已定價，是否已計入 6,580 億無法確認，不另加。",
+   "src": 5
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Core Scientific 提滿 11.25 億橋接貸款",
+   "desc": "364 天期，2027 年 11 月到期，須留意還款來源。",
+   "src": 6
+  },
+  {
+   "date": "2026-12-17",
+   "title": "美銀 AI 債務累計更新至 6,580 億",
+   "desc": "較 9 月中增加 900 億，增量以投資級與高收益債為主。",
+   "src": 1
+  }
+ ],
+ "files": [
+  {
+   "title": "AI 與算力中心融資研究報告",
+   "date": "2026-12-30",
+   "type": "PDF・5 頁",
+   "url": "files/ai-financing-report-20261230.pdf"
+  }
+ ],
+ "sources": [
+  {
+   "id": 1,
+   "t": "美銀 AI 債務統計（轉述）",
+   "u": "https://ifttt.itbehere.com/2026/12/20/658-billion-and-counting-ais-2026-debt-machine-has-moved-from-microsoft-to-junk-rated-bitcoin-miners-paying-10/"
+  },
+  {
+   "id": 2,
+   "t": "BIS 公報 143",
+   "u": "https://www.bis.org/publications/bulletin-143-who-funding-ai-build-out-and-who-bears-risk.pdf"
+  },
+  {
+   "id": 3,
+   "t": "五大雲端未起租租賃",
+   "u": "https://www.vistashares.com/data-center-leases-not-yet-commenced/"
+  },
+  {
+   "id": 4,
+   "t": "摩根士丹利 2027 預測",
+   "u": "https://dataconomy.com/2026/12/28/morgan-stanley-sees-ai-debt-issuance-hitting-940-billion/"
+  },
+  {
+   "id": 5,
+   "t": "TeraWulf 8-K",
+   "u": "https://investors.terawulf.com/sec-filings/all-sec-filings/content/0001628280-26-081321/wulf-20261228.htm"
+  },
+  {
+   "id": 6,
+   "t": "Core Scientific 8-K",
+   "u": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000037/core-20261218.htm"
+  },
+  {
+   "id": 7,
+   "t": "資料中心證券化與利差",
+   "u": "https://www.force10partners.com/f10_ai_datacenter_briefing_book/"
+  },
+  {
+   "id": 8,
+   "t": "Oracle 10-Q",
+   "u": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm"
+  },
+  {
+   "id": 9,
+   "t": "借款人分類",
+   "u": "https://fourweekmba.com/ai-bofa-ai-debt-hits-658b-53-is-outside-investment-grade/"
+  }
+ ]
+}
